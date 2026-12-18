@@ -168,3 +168,9 @@ select * from (values
   ('Dominadas','Tirón',array['Sin carga en hombro']),
   ('Pallof press','Core',array[]::text[])
 ) v where not exists (select 1 from public.ejercicios);
+
+-- Permisos para usuarios con sesión iniciada (la seguridad fila a fila la ponen las políticas de arriba).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
