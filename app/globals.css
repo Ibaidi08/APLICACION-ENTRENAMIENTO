@@ -199,3 +199,4 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .test-item{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:12px;padding:10px 12px;border-left:5px solid var(--tc)}
 .test-item.sel{outline:2px solid var(--turq)}
 .test-res{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea)}
+.nivel{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700}

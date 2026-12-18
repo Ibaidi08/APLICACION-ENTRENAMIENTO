@@ -24,7 +24,7 @@ export default function Perfil() {
       dia: d ? String(Number(d)) : '', mes: m ? String(Number(m)) : '', anio: a || '',
       objetivos: perfil.objetivos?.length ? perfil.objetivos : perfil.objetivo ? [perfil.objetivo] : [],
       rol: perfil.rol, entrenador_id: perfil.entrenador_id || '',
-      fc_reposo: perfil.fc_reposo ?? '', fc_max: perfil.fc_max ?? '',
+      fc_reposo: perfil.fc_reposo ?? '', fc_max: perfil.fc_max ?? '', sexo: perfil.sexo || '',
     });
     supabase.from('profiles').select('id, nombre').eq('rol', 'entrenador').then(({ data }) => setEntrenadores(data || []));
   }, [perfil]);
@@ -46,7 +46,7 @@ export default function Perfil() {
       nombre: f.nombre, peso_kg: num(f.peso_kg), altura_cm: num(f.altura_cm), cintura_cm: num(f.cintura_cm),
       fecha_nacimiento: fecha, objetivos: f.objetivos, objetivo: f.objetivos.join(', ') || null,
       rol: f.rol, entrenador_id: f.entrenador_id || null,
-      fc_reposo: num(f.fc_reposo), fc_max: num(f.fc_max),
+      fc_reposo: num(f.fc_reposo), fc_max: num(f.fc_max), ...(f.sexo || perfil.sexo ? { sexo: f.sexo || null } : {}),
     }).eq('id', user.id);
     if (e2) return alert('No se pudo guardar: ' + e2.message);
     setOk(true); recargar();
@@ -73,6 +73,8 @@ export default function Perfil() {
           La cintura se mide con una cinta a la altura del ombligo, de pie y sin apretar. Es opcional.
         </span>
 
+        <label>Sexo (para comparar los tests con los valores de referencia)<select value={f.sexo} onChange={(e) => cambia('sexo', e.target.value)}>
+          <option value="">Prefiero no decirlo</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></label>
         <span className="peq" style={{ fontWeight: 600 }}>Fecha de nacimiento</span>
         <div className="rejilla">
           <select aria-label="Día" value={f.dia} onChange={(e) => cambia('dia', e.target.value)}>

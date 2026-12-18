@@ -3,6 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { CampoFecha } from '@/components/CampoFecha';
 import { CATEGORIAS, CAT, TESTS, TEST, valorNum, principalDe } from '@/lib/tests';
+import { REF, nivelDe, videoTest, buscarVideo } from '@/lib/testsRef';
+import { youtubeEmbed } from '@/lib/tiposEjercicio';
+
+const Nivel = ({ n }) => (n ? <span className="nivel" style={{ background: `${n.color}22`, color: n.color === '#9CA3AF' ? 'var(--texto2)' : '#111', borderColor: n.color }}>{n.txt}</span> : null);
 
 const fechaCorta = (f) => new Date(f + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' });
 
@@ -15,13 +19,14 @@ export default function PanelTests({ usuario, testInicial, onPerfil }) {
   const [form, setForm] = useState({ fecha: hoyISO(), datos: {}, notas: '' });
   const [msg, setMsg] = useState(null);
   const [guardado, setGuardado] = useState(null);
+  const [verVideo, setVerVideo] = useState(false);
 
   const cargar = () => supabase.from('tests_resultados').select('*').eq('usuario_id', usuario.id).order('fecha', { ascending: false })
     .then(({ data, error }) => { if (error) setMsg({ tipo: 'error', txt: `No se pudieron cargar los resultados: ${error.message}. ¿Has ejecutado tests.sql en Supabase?` }); setRes(data || []); });
   useEffect(() => { if (usuario?.id) cargar(); }, [usuario?.id]);
   useEffect(() => { if (testInicial) elegir(testInicial); }, [testInicial]);
 
-  const elegir = (t) => { setSel(t); setForm({ fecha: hoyISO(), datos: {}, notas: '' }); setMsg(null); setGuardado(null); };
+  const elegir = (t) => { setSel(t); setVerVideo(false); setForm({ fecha: hoyISO(), datos: {}, notas: '' }); setMsg(null); setGuardado(null); };
   const visibles = TESTS.filter((t) => (cat === 'todas' || t.cat === cat) && (t.nombre + ' ' + t.mide).toLowerCase().includes(busca.toLowerCase()));
   const hechos = useMemo(() => {
     const g = {};
@@ -31,6 +36,9 @@ export default function PanelTests({ usuario, testInicial, onPerfil }) {
 
   const datosNum = Object.fromEntries(Object.entries(form.datos).map(([k, v]) => [k, valorNum(v)]).filter(([, v]) => v != null && !Number.isNaN(v)));
   const derivados = sel?.calc ? sel.calc(datosNum, usuario) : [];
+  const nivelForm = sel ? nivelDe(sel.id, datosNum, usuario) : null;
+  const ref = sel ? REF[sel.id] : null;
+  const vid = sel ? youtubeEmbed(videoTest(sel)) : null;
 
   const guardar = async (e) => {
     e.preventDefault();
@@ -82,6 +90,16 @@ export default function PanelTests({ usuario, testInicial, onPerfil }) {
             <h2>{sel.nombre}</h2>
             <span className="peq"><b>Mide:</b> {sel.mide}</span>
             <div className="aviso peq"><b>Cómo se hace:</b> {sel.protocolo}</div>
+            {vid ? (verVideo
+              ? <iframe className="ej-video" src={vid} title={`Vídeo: ${sel.nombre}`} allow="encrypted-media; picture-in-picture" allowFullScreen />
+              : <button type="button" className="btn sec" onClick={() => setVerVideo(true)}>▶ Ver vídeo de ejemplo</button>)
+              : <a className="btn sec" href={buscarVideo(sel)} target="_blank" rel="noopener noreferrer">▶ Buscar vídeos de ejemplo en YouTube</a>}
+            {ref?.ref?.length > 0 && (
+              <div className="an-bloque">
+                <strong>Valores de referencia</strong>
+                <ul>{ref.ref.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            )}
             <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))' }}>
               <CampoFecha etiqueta="Fecha" value={form.fecha} onChange={(v) => setForm({ ...form, fecha: v })} />
               {sel.campos.map((c) => (
@@ -90,6 +108,7 @@ export default function PanelTests({ usuario, testInicial, onPerfil }) {
               ))}
             </div>
             <label>{sel.ejercicio ? 'Ejercicio y notas' : 'Notas'}<input value={form.notas} placeholder={sel.ejercicio ? 'Sentadilla trasera' : ''} onChange={(e) => setForm({ ...form, notas: e.target.value })} /></label>
+            {nivelForm && <span className="peq fila" style={{ gap: 8 }}>Lectura del resultado: <Nivel n={nivelForm} /></span>}
             {derivados.length > 0 && (
               <div className="an-bloque">
                 {derivados.map((d) => <span key={d.label}><b>{d.label}:</b> {d.valor}{d.nota ? <span className="peq"> · {d.nota}</span> : null}</span>)}
@@ -125,6 +144,7 @@ export default function PanelTests({ usuario, testInicial, onPerfil }) {
                 </span>
                 <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                   <b style={{ fontFamily: 'Space Grotesk', fontSize: 18 }}>{pu ? pu.valor : '—'}</b> <span className="peq">{pu?.unidad}</span>
+                  {(() => { const n = nivelDe(id, ult.datos, usuario); return n && n.color !== '#9CA3AF' ? <div><Nivel n={n} /></div> : null; })()}
                   {dif != null && dif !== 0 && <div className="peq" style={{ color: bien ? '#15803D' : '#B91C1C', fontWeight: 700 }}>{dif > 0 ? '▲' : '▼'} {Math.abs(Math.round(dif * 10) / 10)} vs anterior</div>}
                   <div><button type="button" className="enlace peq" onClick={() => borrar(ult.id)}>Borrar último</button></div>
                 </span>

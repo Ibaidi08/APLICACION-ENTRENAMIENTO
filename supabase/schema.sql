@@ -212,3 +212,5 @@ create policy tests_todo on public.tests_resultados for all
 
 grant select, insert, update, delete on public.tests_resultados to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+alter table public.profiles add column if not exists sexo text check (sexo in ('hombre','mujer'));
