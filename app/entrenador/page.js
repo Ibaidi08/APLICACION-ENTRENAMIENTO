@@ -6,6 +6,8 @@ import { supabase, hoyISO } from '@/lib/supabase';
 import Recomendaciones from '@/components/Recomendaciones';
 import Marca from '@/components/Marca';
 import { CampoFecha, CampoHora } from '@/components/CampoFecha';
+import ImagenEjercicio from '@/components/ImagenEjercicio';
+import { TIPOS, TIPO } from '@/lib/tiposEjercicio';
 
 const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
 
@@ -18,10 +20,11 @@ export default function Entrenador() {
   const [proximas, setProximas] = useState([]);
   const [lib, setLib] = useState([]);
   const [busca, setBusca] = useState('');
+  const [tipoLib, setTipoLib] = useState('todos');
   const [ses, setSes] = useState(NUEVA());
   const [filas, setFilas] = useState([]);
   const [msg, setMsg] = useState(null);
-  const [nuevoEj, setNuevoEj] = useState({ nombre: '', grupo: '', video_url: '' });
+  const [nuevoEj, setNuevoEj] = useState({ nombre: '', tipo: 'funcional', grupo: '', video_url: '' });
 
   useEffect(() => {
     if (!user) return;
@@ -47,7 +50,8 @@ export default function Entrenador() {
   useEffect(() => { if (cli) cargarCliente(cli); }, [cli]);
 
   const restricciones = useMemo(() => [...new Set(lesiones.flatMap((l) => l.restricciones))], [lesiones]);
-  const visibles = lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r)) && e.nombre.toLowerCase().includes(busca.toLowerCase()));
+  const visibles = lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r)) && (tipoLib === 'todos' || (e.tipo || 'otros') === tipoLib)
+    && (e.nombre.toLowerCase().includes(busca.toLowerCase()) || (e.musculos || []).some((m) => m.toLowerCase().includes(busca.toLowerCase()))));
   const ocultos = lib.length - lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r))).length;
   const wMedia = well.length ? (well.reduce((a, x) => a + x.fatiga + x.sueno + x.dolor + x.estres + x.animo, 0) / well.length).toFixed(1) : '—';
 
@@ -70,7 +74,7 @@ export default function Entrenador() {
   const crearEj = async (e) => {
     e.preventDefault();
     await supabase.from('ejercicios').insert({ ...nuevoEj, creado_por: user.id });
-    setNuevoEj({ nombre: '', grupo: '', video_url: '' }); cargarLib();
+    setNuevoEj({ nombre: '', tipo: nuevoEj.tipo, grupo: '', video_url: '' }); cargarLib();
   };
 
   if (cargando) return null;
@@ -146,11 +150,16 @@ export default function Entrenador() {
             <section className="tarjeta" style={{ flex: '1 1 280px' }}>
               <h2>Biblioteca de ejercicios</h2>
               <label>Buscar<input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="glúteo, press…" /></label>
+              <select aria-label="Tipo de ejercicio" value={tipoLib} onChange={(e) => setTipoLib(e.target.value)}>
+                <option value="todos">Todos los tipos</option>
+                {TIPOS.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+              </select>
               {ocultos > 0 && <span className="peq">{ocultos} ocultos por las lesiones de {cli.nombre}</span>}
               <div style={{ maxHeight: 420, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
                 {visibles.map((e) => (
-                  <div key={e.id} className="fila entre" style={{ padding: '8px 0', borderBottom: '1px solid var(--linea)' }}>
-                    <span><strong style={{ fontSize: 14 }}>{e.nombre}</strong><div className="peq">{e.grupo}</div></span>
+                  <div key={e.id} className="fila entre" style={{ padding: '8px 0', borderBottom: '1px solid var(--linea)', gap: 10 }}>
+                    <span style={{ width: 64, flex: 'none', borderRadius: 8, overflow: 'hidden' }}><ImagenEjercicio ejercicio={e} alto={44} animar={false} /></span>
+                    <span style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 14 }}>{e.nombre}</strong><div className="peq">{TIPO[e.tipo || 'otros']?.nombre}{e.grupo ? ` · ${e.grupo}` : ''}</div></span>
                     <button className="chip on" onClick={() => anadir(e)}>+ Añadir</button>
                   </div>
                 ))}
@@ -158,6 +167,9 @@ export default function Entrenador() {
               <form onSubmit={crearEj} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <strong style={{ fontSize: 14 }}>Nuevo ejercicio</strong>
                 <input required placeholder="Nombre" value={nuevoEj.nombre} onChange={(e) => setNuevoEj({ ...nuevoEj, nombre: e.target.value })} />
+                <select aria-label="Tipo" value={nuevoEj.tipo} onChange={(e) => setNuevoEj({ ...nuevoEj, tipo: e.target.value })}>
+                  {TIPOS.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+                </select>
                 <input placeholder="Grupo muscular" value={nuevoEj.grupo} onChange={(e) => setNuevoEj({ ...nuevoEj, grupo: e.target.value })} />
                 <input placeholder="Enlace de YouTube (no listado)" value={nuevoEj.video_url} onChange={(e) => setNuevoEj({ ...nuevoEj, video_url: e.target.value })} />
                 <button className="btn sec">Guardar en la biblioteca</button>

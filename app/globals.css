@@ -33,7 +33,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--borde);border-radiu
 .opciones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .op{height:44px;border-radius:10px;border:1px solid var(--borde);background:var(--tarjeta);font-weight:700;cursor:pointer;color:var(--texto)}
 .op.on{background:var(--turq);border-color:var(--turq);color:#0A0A0A}
-.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--borde);background:var(--tarjeta);font-size:13px;font-weight:600;cursor:pointer;color:var(--texto)}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--borde);background:var(--tarjeta);font-size:13px;font-weight:600;cursor:pointer;color:var(--texto)}
 .chip.on{background:var(--turq);border-color:var(--turq);color:#0A0A0A}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .item{background:var(--tarjeta);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;color:var(--texto)}
@@ -43,7 +43,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--borde);border-radiu
 .check.on{background:var(--turq);border-color:var(--turq)}
 .aviso{background:var(--turq-claro);color:#134E4A;border-radius:12px;padding:10px 12px;font-size:13px}
 .error{background:#FEE2E2;color:#991B1B;border-radius:12px;padding:10px 12px;font-size:13px}
-.velo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end;z-index:10}
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end;z-index:60}
 .panel{width:280px;max-width:85%;height:100%;background:var(--tarjeta);padding:20px;display:flex;flex-direction:column;gap:6px}
 .panel a{padding:12px;border-radius:10px;color:var(--texto)}
 .panel a.btn{color:#0A0A0A}
@@ -125,3 +125,20 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .cal-dia.hoy{background:var(--turq-claro)}
 .cal-dia.sel{background:#111;color:#fff;font-weight:700}
 .campo select{min-width:0}
+
+/* Biblioteca de ejercicios */
+.punto{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px}
+.ej-filtros{display:flex;flex-direction:column;gap:10px;grid-column:1/-1}
+.ej-busca{width:100%;background:#fff !important}
+.ej-rejilla{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.ej-tarjeta{background:var(--tarjeta);border:1px solid transparent;border-radius:16px;padding:0;overflow:hidden;text-align:left;cursor:pointer;display:flex;flex-direction:column;color:var(--texto)}
+.ej-tarjeta:hover{border-color:var(--turq-txt);transform:translateY(-1px)}
+.ej-info{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}
+.ej-info strong{font-size:15px;line-height:1.25}
+.ej-tipo{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ej-img{position:relative;width:100%;overflow:hidden;background:#fff;flex:none}
+.ej-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.ej-img.vacia{display:flex;align-items:center;justify-content:center}
+.ej-ficha{background:var(--fondo);border-radius:20px;padding:18px;width:min(560px,94vw);max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:auto}
+.ej-ficha .ej-img{border-radius:14px}
+.ej-video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
