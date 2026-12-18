@@ -98,3 +98,16 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
   .login-frase{font-size:28px}
   .login-lado{flex:1;align-items:center;padding:40px}
 }
+
+/* Calendario: panel del día */
+.dia-titulo{font-size:26px}
+.dia-libre{background:var(--tarjeta2);border-radius:14px;padding:18px;color:var(--texto2)}
+.dia-sesion{background:#fff;border-radius:16px;border-left:6px solid var(--turq);padding:16px;display:flex;flex-direction:column;gap:10px}
+.dia-hecha{background:var(--turq-claro);color:var(--turq-txt);font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.dia-ejs{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.dia-ejs li{padding-left:4px}
+.dia-ejs li strong{display:block;font-size:15px}
+@media (min-width: 900px){
+  .dia-panel{position:sticky;top:20px;padding:22px;gap:14px}
+  .dia-titulo{font-size:32px}
+}

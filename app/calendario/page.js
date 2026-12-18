@@ -6,6 +6,7 @@ import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { COLOR_TIPO } from '@/lib/colores';
 
+const may = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 export default function Calendario() {
@@ -14,6 +15,7 @@ export default function Calendario() {
   const [mes, setMes] = useState({ y: hoy.getFullYear(), m: hoy.getMonth() });
   const [sel, setSel] = useState(hoyISO());
   const [ses, setSes] = useState([]);
+  const [ejs, setEjs] = useState({});
 
   useEffect(() => {
     if (!user) return;
@@ -27,6 +29,18 @@ export default function Calendario() {
   const dias = new Date(mes.y, mes.m + 1, 0).getDate();
   const celdas = [...Array(primero).fill(null), ...Array.from({ length: dias }, (_, i) => i + 1)];
   const delDia = ses.filter((s) => s.fecha === sel);
+  const idsDia = delDia.map((s) => s.id).join(',');
+
+  useEffect(() => {
+    if (!idsDia) return setEjs({});
+    supabase.from('sesion_ejercicios').select('*').in('sesion_id', idsDia.split(',').map(Number)).order('orden')
+      .then(({ data }) => {
+        const g = {};
+        (data || []).forEach((e) => { (g[e.sesion_id] = g[e.sesion_id] || []).push(e); });
+        setEjs(g);
+      });
+  }, [idsDia]);
+  const totalMin = delDia.reduce((a, s) => a + (s.duracion_min || 0), 0);
   const nombreMes = new Date(mes.y, mes.m, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
   const mover = (n) => setMes(({ y, m }) => { const d = new Date(y, m + n, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
 
@@ -35,7 +49,7 @@ export default function Calendario() {
       <section className="tarjeta">
         <div className="fila entre">
           <button className="icono-btn" aria-label="Mes anterior" onClick={() => mover(-1)}>‹</button>
-          <strong style={{ textTransform: 'capitalize' }}>{nombreMes}</strong>
+          <strong>{may(nombreMes.replace(' de ', ' '))}</strong>
           <button className="icono-btn" aria-label="Mes siguiente" onClick={() => mover(1)}>›</button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,minmax(0,1fr))', gap: 4, textAlign: 'center' }}>
@@ -64,16 +78,41 @@ export default function Calendario() {
           ))}
         </div>
       </section>
-      <h2>{new Date(sel + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-      {delDia.length === 0 && <div className="tarjeta peq">Día libre.</div>}
-      {delDia.map((s) => (
-        <Link key={s.id} href={`/sesion/${s.id}`} className="item">
-          <span className="marca" style={{ background: COLOR_TIPO[s.tipo] }} />
-          <span className="peq" style={{ width: 44 }}>{s.hora ? s.hora.slice(0, 5) : '—'}</span>
-          <span style={{ flex: 1 }}><strong>{s.titulo}</strong><span className="peq" style={{ display: 'block' }}>{s.tipo}{s.duracion_min ? ` · ${s.duracion_min} min` : ''}</span></span>
-          <span>{s.completada ? '✓' : '›'}</span>
-        </Link>
-      ))}
+      <section className="tarjeta dia-panel">
+        <div>
+          <div className="sub" style={{ textTransform: 'capitalize' }}>{sel === hoyISO() ? 'Hoy' : new Date(sel + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long' })}</div>
+          <h2 className="dia-titulo">{new Date(sel + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</h2>
+          {delDia.length > 0 && (
+            <div className="peq">{delDia.length} {delDia.length === 1 ? 'sesión' : 'sesiones'}{totalMin ? ` · ${totalMin} min en total` : ''} · {(() => { const n = delDia.filter((s) => s.completada).length; return n === 1 ? '1 hecha' : `${n} hechas`; })()}</div>
+          )}
+        </div>
+        {delDia.length === 0 && <div className="dia-libre">Día libre. Descansa, camina o haz algo de movilidad suave.</div>}
+        {delDia.map((s) => (
+          <article key={s.id} className="dia-sesion" style={{ borderLeftColor: COLOR_TIPO[s.tipo] }}>
+            <div className="fila entre" style={{ alignItems: 'flex-start' }}>
+              <div>
+                <div className="peq" style={{ fontWeight: 600, color: 'var(--texto2)' }}>
+                  {s.hora ? s.hora.slice(0, 5) : 'Sin hora'} · {may(s.tipo)}{s.duracion_min ? ` · ${s.duracion_min} min` : ''}
+                </div>
+                <h3 style={{ fontSize: 20, marginTop: 2 }}>{s.titulo}</h3>
+              </div>
+              {s.completada && <span className="dia-hecha">✓ Hecha</span>}
+            </div>
+            {s.notas && <p className="peq" style={{ margin: 0 }}>{s.notas}</p>}
+            {(ejs[s.id] || []).length > 0 && (
+              <ol className="dia-ejs">
+                {ejs[s.id].map((e) => (
+                  <li key={e.id}>
+                    <strong>{e.nombre}</strong>
+                    <span className="peq">{e.series} × {e.reps}{e.intensidad ? ` · ${e.intensidad}` : ''}{e.descanso ? ` · descanso ${e.descanso}` : ''}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <Link href={`/sesion/${s.id}`} className={s.completada ? 'btn sec' : 'btn'} style={{ marginTop: 4 }}>{s.completada ? 'Ver sesión' : 'Empezar sesión'}</Link>
+          </article>
+        ))}
+      </section>
     </Pantalla>
   );
 }
