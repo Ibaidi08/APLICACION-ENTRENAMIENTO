@@ -89,6 +89,11 @@ end $$;
 drop trigger if exists al_registrarse on auth.users;
 create trigger al_registrarse after insert on auth.users for each row execute function public.nuevo_usuario();
 
+-- Perfiles de usuarios que se registraron antes de crear las tablas.
+insert into public.profiles (id, nombre)
+select id, coalesce(raw_user_meta_data->>'nombre', '') from auth.users
+where id not in (select id from public.profiles);
+
 -- ¿Es el usuario actual el entrenador de este usuario?
 create or replace function public.soy_su_entrenador(uid uuid) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -110,6 +115,8 @@ alter table public.lesiones enable row level security;
 
 drop policy if exists perfil_ver on public.profiles;
 create policy perfil_ver on public.profiles for select using (id = auth.uid() or entrenador_id = auth.uid() or rol = 'entrenador');
+drop policy if exists perfil_crear on public.profiles;
+create policy perfil_crear on public.profiles for insert with check (id = auth.uid());
 drop policy if exists perfil_editar on public.profiles;
 create policy perfil_editar on public.profiles for update using (id = auth.uid() or entrenador_id = auth.uid());
 
