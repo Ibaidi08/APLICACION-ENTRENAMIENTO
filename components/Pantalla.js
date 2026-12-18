@@ -43,11 +43,17 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
       </header>
       <main className="contenido">{children}</main>
       <nav className="barra">
+        <span className="marca-app solo-esc">Entreno</span>
         {tabs.map(([href, txt, ic]) => (
           <Link key={href} href={href} className={ruta === href ? 'activo' : ''}>
             <Icono d={ic} />{txt}
           </Link>
         ))}
+        <Link href="/lesiones" className={`solo-esc ${ruta === '/lesiones' ? 'activo' : ''}`}><Icono d={<path d="M12 5v14M5 12h14" />} />Mis lesiones</Link>
+        <Link href="/perfil" className={`solo-esc ${ruta === '/perfil' ? 'activo' : ''}`}><Icono d={<><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>} />Mis datos</Link>
+        {perfil?.rol === 'entrenador' && (
+          <Link href="/entrenador" className="solo-esc"><Icono d={<path d="M4 6h16M4 12h10M4 18h7" />} />Creador de rutinas</Link>
+        )}
       </nav>
       {menu && (
         <div className="velo" onClick={() => setMenu(false)}>
