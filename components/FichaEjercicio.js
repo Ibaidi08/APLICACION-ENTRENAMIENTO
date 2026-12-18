@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
 import { TIPO, enlaceVideo, youtubeEmbed } from '@/lib/tiposEjercicio';
+import { videoDe } from '@/lib/videos';
 
 // Ventana con el ejercicio en grande: movimiento animado, posición inicial y final, músculos y vídeo.
 // Con editable (entrenador) se puede pegar un enlace de YouTube para verlo dentro de la app.
@@ -22,7 +23,7 @@ export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, 
     setMsg({ tipo: 'aviso', txt: url ? 'Vídeo guardado. Ya se ve aquí y en las sesiones de tus clientes.' : 'Vídeo quitado.' });
   };
   const tipo = TIPO[e.tipo || 'otros'];
-  const yt = youtubeEmbed(e.video_url);
+  const yt = youtubeEmbed(videoDe(e));
   const imgs = e.imagenes || [];
   return (
     <div className="velo velo-centro" onClick={onCerrar}>
