@@ -5,6 +5,7 @@ import { useSesion } from '@/components/useSesion';
 import { supabase, RESTRICCIONES } from '@/lib/supabase';
 import { ZONAS, FASES } from '@/lib/datos';
 import Recomendaciones from '@/components/Recomendaciones';
+import AnalisisLesion from '@/components/AnalisisLesion';
 import { CampoFecha } from '@/components/CampoFecha';
 
 const VACIA = { zona: 'Rodilla', diagnostico: '', fecha_informe: '', fase: 'Readaptación', dolor: 0, restricciones: [] };
@@ -41,6 +42,7 @@ export default function Lesiones() {
           <div className="fila entre"><strong>{l.zona}</strong><span className="peq">{l.fase} · dolor {l.dolor}/10</span></div>
           {l.diagnostico && <span>{l.diagnostico}</span>}
           {l.restricciones.length > 0 && <div className="chips">{l.restricciones.map((r) => <span key={r} className="chip on">{r}</span>)}</div>}
+          <AnalisisLesion lesion={l} vista="usuario" />
           <div className="aviso"><Recomendaciones lesion={l} /></div>
           <label>Fase actual<select value={l.fase || 'Readaptación'} onChange={(e) => cambiarFase(l.id, e.target.value)}>{FASES.map((x) => <option key={x}>{x}</option>)}</select></label>
           <button className="btn sec" onClick={() => alta(l.id)}>Ya estoy recuperado</button>
@@ -62,7 +64,7 @@ export default function Lesiones() {
         {afectados.length > 0 && (
           <div className="aviso">Se ocultarán de tus rutinas: {afectados.map((a) => a.nombre).join(', ')}. Tu entrenador revisará los cambios.</div>
         )}
-        <Recomendaciones lesion={f} />
+        <AnalisisLesion lesion={f} vista="usuario" />
         <button className="btn">Guardar y avisar al entrenador</button>
       </form>
     </Pantalla>

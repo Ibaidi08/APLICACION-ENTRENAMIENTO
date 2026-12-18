@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import Recomendaciones from '@/components/Recomendaciones';
+import AnalisisLesion from '@/components/AnalisisLesion';
+import PanelTests from '@/components/PanelTests';
 import Marca from '@/components/Marca';
 import { CampoFecha, CampoHora } from '@/components/CampoFecha';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
@@ -26,6 +28,9 @@ export default function Entrenador() {
   const [busca, setBusca] = useState('');
   const [tipoLib, setTipoLib] = useState('todos');
   const [ficha, setFicha] = useState(null);
+  const [pestana, setPestana] = useState('sesiones');
+  const [testSel, setTestSel] = useState(null);
+  const [verAnalisis, setVerAnalisis] = useState({});
   const [grupoLib, setGrupoLib] = useState('todos');
   const [ses, setSes] = useState(NUEVA());
   const [filas, setFilas] = useState([]);
@@ -116,7 +121,11 @@ export default function Entrenador() {
         {cli && <>
           <div>
             <span className="peq" style={{ color: 'var(--turq-txt)', fontWeight: 600 }}>{(cli.nombre || '').toUpperCase()}{cli.objetivo ? ` · ${cli.objetivo.toUpperCase()}` : ''}</span>
-            <h1 style={{ fontSize: 28 }}>Nueva sesión</h1>
+            <h1 style={{ fontSize: 28 }}>{pestana === 'tests' ? 'Tests de valoración' : 'Nueva sesión'}</h1>
+          </div>
+          <div className="pestanas" role="tablist">
+            <button type="button" role="tab" aria-selected={pestana === 'sesiones'} className={pestana === 'sesiones' ? 'activo' : ''} onClick={() => setPestana('sesiones')}>Sesiones</button>
+            <button type="button" role="tab" aria-selected={pestana === 'tests'} className={pestana === 'tests' ? 'activo' : ''} onClick={() => setPestana('tests')}>Tests de valoración</button>
           </div>
           <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))' }}>
             <div className="dato"><span className="peq">Wellness medio (7 días)</span><b>{wMedia} / 25</b></div>
@@ -124,10 +133,17 @@ export default function Entrenador() {
             <div className="dato"><span className="peq">Lesiones activas</span><b>{lesiones.length}</b></div>
           </div>
           {lesiones.map((l) => (
-            <div key={l.id} className="aviso"><b>{l.zona}{l.diagnostico ? ` · ${l.diagnostico}` : ''}</b> ({l.fase}, dolor {l.dolor}/10){l.restricciones.length ? `: ${l.restricciones.join(', ').toLowerCase()}.` : ''} La biblioteca oculta {ocultos} ejercicios contraindicados.
-              <div style={{ marginTop: 8 }}><Recomendaciones lesion={l} onAnadir={(n) => setFilas((fs) => [...fs, { nombre: n, ejercicio_id: null, series: 3, reps: '10', intensidad: 'RPE 6', descanso: '1:00' }])} /></div></div>
+            <div key={l.id} className="aviso" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span><b>{l.zona}{l.diagnostico ? ` · ${l.diagnostico}` : ''}</b> ({l.fase}, dolor {l.dolor}/10){l.restricciones.length ? `: ${l.restricciones.join(', ').toLowerCase()}.` : ''} La biblioteca oculta {ocultos} ejercicios contraindicados.</span>
+              <button type="button" className="btn sec" style={{ alignSelf: 'flex-start', width: 'auto', padding: '10px 16px' }} onClick={() => setVerAnalisis((v) => ({ ...v, [l.id]: !v[l.id] }))}>{verAnalisis[l.id] ? 'Ocultar análisis' : 'Ver análisis y método de mejora'}</button>
+              {verAnalisis[l.id] && <AnalisisLesion lesion={l} vista="entrenador" onTest={(t) => { setTestSel({ ...t }); setPestana('tests'); }} />}
+              {pestana === 'sesiones' && <Recomendaciones lesion={l} onAnadir={(n) => setFilas((fs) => [...fs, { nombre: n, ejercicio_id: null, series: 3, reps: '10', intensidad: 'RPE 6', descanso: '1:00' }])} />}
+            </div>
           ))}
 
+          {pestana === 'tests' && <PanelTests usuario={cli} testInicial={testSel} onPerfil={async () => { const { data } = await supabase.from('profiles').select('*').eq('id', cli.id).single(); if (data) { const n = { ...data, yo: cli.yo }; setCli(n); setClientes((cs) => cs.map((c) => (c.id === n.id ? n : c))); } }} />}
+
+          {pestana === 'sesiones' && <>
           <div className="cols">
             <section className="tarjeta" style={{ flex: '2 1 480px' }}>
               <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))' }}>
@@ -240,6 +256,7 @@ export default function Entrenador() {
             {proximas.length === 0 && <span className="peq">Ninguna todavía.</span>}
             {proximas.map((s) => <div key={s.id} className="fila entre" style={{ borderBottom: '1px solid var(--linea)', padding: '6px 0' }}><span>{new Date(s.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}{s.hora ? ` · ${s.hora.slice(0, 5)}` : ''} · <strong>{s.titulo}</strong> ({s.tipo})</span><span className="peq">{s.completada ? `Hecha · RPE ${s.rpe ?? '—'}` : 'Pendiente'}</span></div>)}
           </section>
+          </>}
         </>}
       </main>
       <FichaEjercicio ejercicio={ficha} onCerrar={() => setFicha(null)} editable onCambio={(n) => setLib((l) => l.map((x) => (x.id === n.id ? n : x)))} />

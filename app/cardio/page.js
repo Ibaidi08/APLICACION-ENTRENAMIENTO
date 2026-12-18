@@ -6,7 +6,7 @@ import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { CampoFecha } from '@/components/CampoFecha';
 import { TablaZonas, TiraBloques, RepartoZonas } from '@/components/Zonas';
-import { datosPulso, zonasDe, duracionBloques, resumenBloques, DEPORTES, ZONAS_FC, ritmo, zonasSesion } from '@/lib/zonas';
+import { datosPulso, zonasDe, duracionBloques, resumenBloques, DEPORTES, ZONAS_FC, ritmo, zonasSesion, NOMBRE_METODO } from '@/lib/zonas';
 
 function lunes(d = new Date()) {
   const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
@@ -59,7 +59,7 @@ export default function Cardio() {
         <div className="pulso-hero">
           <div><span>FC máxima</span><b>{p.max || '—'}</b><span>{p.max ? (p.medida ? 'medida' : 'estimada por edad') : 'falta tu fecha de nacimiento'}</span></div>
           <div><span>FC en reposo</span><b>{p.reposo || '—'}</b><span>{p.reposo ? 'ppm' : 'sin dato'}</span></div>
-          <div><span>Cálculo</span><b style={{ fontSize: 18, paddingTop: 6 }}>{p.metodo === 'karvonen' ? 'Karvonen' : '% FC máx'}</b><span>{p.metodo === 'karvonen' ? 'FC de reserva' : 'pon tu FC en reposo'}</span></div>
+          <div><span>Cálculo</span><b style={{ fontSize: 18, paddingTop: 6 }}>{NOMBRE_METODO[p.metodo]}</b><span>{p.metodo === 'umbrales' ? `VT1 ${p.vt1} · VT2 ${p.vt2} ppm` : p.metodo === 'karvonen' ? 'FC de reserva' : 'pon tu FC en reposo'}</span></div>
         </div>
         {(!p.reposo || !p.medida) && <Link href="/perfil" className="enlace" style={{ color: 'var(--turq)' }}>Ajustar mis pulsaciones en Mis datos →</Link>}
       </section>

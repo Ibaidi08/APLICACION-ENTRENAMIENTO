@@ -182,3 +182,20 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .pulso-hero div{background:#1a1a1a;border-radius:12px;padding:10px 12px}
 .pulso-hero b{display:block;font:700 26px 'Space Grotesk',sans-serif;color:#fff}
 .pulso-hero span{font-size:12px;color:#9CA3AF}
+
+/* Análisis de lesión */
+.analisis{display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:14px;padding:14px;border:1px solid var(--linea)}
+.analisis p{margin:0;font-size:14px;line-height:1.5}
+.an-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.an-luz{width:12px;height:12px;border-radius:6px;flex:none}
+.an-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.an-bloque{display:flex;flex-direction:column;gap:4px;background:var(--tarjeta);border-radius:10px;padding:10px 12px}
+.an-bloque strong{font-size:14px}
+.an-bloque ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
+/* Tests */
+.pestanas{display:inline-flex;background:var(--tarjeta2);border-radius:999px;padding:4px;gap:4px;align-self:flex-start}
+.pestanas button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font:600 14px Inter,sans-serif;color:var(--texto2);cursor:pointer}
+.pestanas button.activo{background:#111;color:#fff}
+.test-item{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:12px;padding:10px 12px;border-left:5px solid var(--tc)}
+.test-item.sel{outline:2px solid var(--turq)}
+.test-res{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea)}
