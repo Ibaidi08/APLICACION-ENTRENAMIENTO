@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { TIPOS, TIPO, GRUPOS, enGrupo } from '@/lib/tiposEjercicio';
 import FichaEjercicio from '@/components/FichaEjercicio';
 import { videoDe } from '@/lib/videos';
+import { dibujosDe } from '@/lib/dibujos';
 
 export default function Ejercicios() {
   const { user, perfil } = useSesion();
@@ -60,7 +61,7 @@ export default function Ejercicios() {
               <span className="ej-tipo" style={{ color: TIPO[e.tipo || 'otros']?.color }}>{TIPO[e.tipo || 'otros']?.nombre}</span>
               <strong>{e.nombre}</strong>
               <span className="peq">{(e.musculos?.length ? e.musculos.slice(0, 3).join(' · ') : e.grupo) || ' '}</span>
-              <span className="ej-ver">{videoDe(e) ? '▶ Con vídeo · ' : ''}Ver en grande →</span>
+              <span className="ej-ver">{dibujosDe(e).length ? '✎ Dibujo · ' : ''}{videoDe(e) ? '▶ Vídeo · ' : ''}Ver en grande →</span>
             </span>
           </button>
         ))}

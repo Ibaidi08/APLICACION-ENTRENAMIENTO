@@ -1,0 +1,5 @@
+Ilustraciones de ejercicios: Everkinetic (https://github.com/everkinetic/data)
+Licencia: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+Cambios: redimensionadas a 600 px de ancho y reducidas a 16 tonos de gris.
+Estas imágenes modificadas se distribuyen con la misma licencia CC BY-SA 4.0.

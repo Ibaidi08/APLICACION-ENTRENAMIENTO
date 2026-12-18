@@ -1,10 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { TIPO } from '@/lib/tiposEjercicio';
+import { dibujosDe } from '@/lib/dibujos';
 
-// Alterna las dos fotos (posición inicial y final) para que se vea el movimiento.
-export default function ImagenEjercicio({ ejercicio, alto = 140, animar = true }) {
-  const imgs = ejercicio?.imagenes || [];
+// Alterna las dos imágenes (posición inicial y final) para que se vea el movimiento.
+// Si el ejercicio tiene dibujo, se usa el dibujo; si no, las fotos. modo: 'auto' | 'dibujo' | 'foto'.
+export const imagenesDe = (e, modo = 'auto') => {
+  const dib = dibujosDe(e);
+  if (modo === 'foto' || (modo === 'auto' && !dib.length)) return e?.imagenes || [];
+  return dib;
+};
+export default function ImagenEjercicio({ ejercicio, alto = 140, animar = true, modo = 'auto' }) {
+  const imgs = imagenesDe(ejercicio, modo);
+  const dibujo = imgs.length > 0 && imgs[0].startsWith('/ejercicios-dibujo/');
   const [i, setI] = useState(0);
   useEffect(() => {
     if (!animar || imgs.length < 2) return;
@@ -20,7 +28,7 @@ export default function ImagenEjercicio({ ejercicio, alto = 140, animar = true }
     );
   }
   return (
-    <div className="ej-img" style={{ height: alto }}>
+    <div className={`ej-img${dibujo ? ' dibujo' : ''}`} style={{ height: alto }}>
       {imgs.map((src, k) => (
         <img key={src} src={src} alt={k === 0 ? `${ejercicio.nombre}: posición inicial` : `${ejercicio.nombre}: posición final`} loading="lazy"
           style={{ opacity: k === i ? 1 : 0 }} />

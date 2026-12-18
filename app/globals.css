@@ -153,3 +153,10 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .enlace{background:none;border:none;padding:0;color:var(--turq-txt);font-weight:600;cursor:pointer;text-decoration:underline}
 .dia-ejs li strong{display:block;font-size:15px}
 .ej-filtro-tit{font-size:12px;font-weight:700;color:var(--texto2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:-4px}
+
+/* Dibujos de línea: se ven enteros, sin recortar */
+.ej-img.dibujo img{object-fit:contain;padding:6px}
+.ej-pasos.dibujo img{object-fit:contain;padding:6px}
+.ej-modo{display:inline-flex;align-self:flex-start;background:#E4EBEA;border-radius:999px;padding:3px;gap:2px}
+.ej-modo button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font:600 13px Inter,sans-serif;color:var(--texto2);cursor:pointer}
+.ej-modo button.activo{background:#111;color:#fff}
