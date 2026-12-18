@@ -10,7 +10,7 @@ Tecnología: Next.js + Supabase (base de datos y usuarios) + Vercel (publicació
 2. En Supabase > *Project Settings* > *API* copia la *Project URL* y la clave *anon public*.
 3. **Vercel**: importa este repositorio y añade dos variables de entorno:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (o `NEXT_PUBLIC_SUPABASE_ANON_KEY` con la clave anon)
 4. Abre la web, crea tu cuenta y en *Mis datos* elige "Entrenador" y ponte como tu propio entrenador.
 
 ## Pantallas (fase 1)
