@@ -1,0 +1,63 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Pantalla from '@/components/Pantalla';
+import { useSesion } from '@/components/useSesion';
+import { supabase, RESTRICCIONES } from '@/lib/supabase';
+
+const VACIA = { zona: '', diagnostico: '', fecha_informe: '', fase: 'Readaptación', dolor: 0, restricciones: [] };
+
+export default function Lesiones() {
+  const { user, perfil } = useSesion();
+  const [lista, setLista] = useState([]);
+  const [f, setF] = useState(VACIA);
+  const [afectados, setAfectados] = useState([]);
+
+  const cargar = async () => {
+    const { data } = await supabase.from('lesiones').select('*').eq('usuario_id', user.id).eq('activa', true).order('creado', { ascending: false });
+    setLista(data || []);
+  };
+  useEffect(() => { if (user) cargar(); }, [user]);
+  useEffect(() => {
+    if (!f.restricciones.length) return setAfectados([]);
+    supabase.from('ejercicios').select('nombre, evitar_si').overlaps('evitar_si', f.restricciones).then(({ data }) => setAfectados(data || []));
+  }, [f.restricciones]);
+
+  const toggle = (r) => setF({ ...f, restricciones: f.restricciones.includes(r) ? f.restricciones.filter((x) => x !== r) : [...f.restricciones, r] });
+  const guardar = async (e) => {
+    e.preventDefault();
+    await supabase.from('lesiones').insert({ ...f, usuario_id: user.id, fecha_informe: f.fecha_informe || null });
+    setF(VACIA); cargar();
+  };
+  const alta = async (id) => { await supabase.from('lesiones').update({ activa: false }).eq('id', id); cargar(); };
+
+  return (
+    <Pantalla titulo="Mis lesiones" subtitulo="Copia lo que pone tu informe" perfil={perfil}>
+      {lista.map((l) => (
+        <section key={l.id} className="tarjeta">
+          <div className="fila entre"><strong>{l.zona}</strong><span className="peq">{l.fase} · dolor {l.dolor}/10</span></div>
+          {l.diagnostico && <span>{l.diagnostico}</span>}
+          {l.restricciones.length > 0 && <div className="chips">{l.restricciones.map((r) => <span key={r} className="chip on">{r}</span>)}</div>}
+          <button className="btn sec" onClick={() => alta(l.id)}>Ya estoy recuperado</button>
+        </section>
+      ))}
+      <form className="tarjeta" onSubmit={guardar}>
+        <h2>Añadir lesión</h2>
+        <div className="rejilla" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
+          <label>Zona<input required placeholder="Rodilla derecha" value={f.zona} onChange={(e) => setF({ ...f, zona: e.target.value })} /></label>
+          <label>Fecha del informe<input type="date" value={f.fecha_informe} onChange={(e) => setF({ ...f, fecha_informe: e.target.value })} /></label>
+        </div>
+        <label>Diagnóstico (tal como aparece en el informe)<input value={f.diagnostico} onChange={(e) => setF({ ...f, diagnostico: e.target.value })} /></label>
+        <div className="rejilla" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
+          <label>Fase<select value={f.fase} onChange={(e) => setF({ ...f, fase: e.target.value })}><option>Aguda</option><option>Readaptación</option><option>Vuelta al deporte</option></select></label>
+          <label>Dolor hoy (0–10)<input type="number" min="0" max="10" value={f.dolor} onChange={(e) => setF({ ...f, dolor: Number(e.target.value) })} /></label>
+        </div>
+        <span className="peq" style={{ fontWeight: 600 }}>Restricciones que indica el médico o fisio</span>
+        <div className="chips">{RESTRICCIONES.map((r) => <button type="button" key={r} className={`chip ${f.restricciones.includes(r) ? 'on' : ''}`} onClick={() => toggle(r)}>{r}</button>)}</div>
+        {afectados.length > 0 && (
+          <div className="aviso">Se ocultarán de tus rutinas: {afectados.map((a) => a.nombre).join(', ')}. Tu entrenador revisará los cambios.</div>
+        )}
+        <button className="btn">Guardar y avisar al entrenador</button>
+      </form>
+    </Pantalla>
+  );
+}

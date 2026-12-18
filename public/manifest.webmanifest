@@ -1,0 +1,9 @@
+{
+  "name": "Entreno",
+  "short_name": "Entreno",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#D9E2E1",
+  "theme_color": "#111111",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

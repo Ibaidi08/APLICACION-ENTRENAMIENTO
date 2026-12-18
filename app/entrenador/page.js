@@ -1,0 +1,166 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useSesion } from '@/components/useSesion';
+import { supabase, hoyISO } from '@/lib/supabase';
+
+const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
+
+export default function Entrenador() {
+  const { user, perfil, cargando } = useSesion();
+  const [clientes, setClientes] = useState([]);
+  const [cli, setCli] = useState(null);
+  const [lesiones, setLesiones] = useState([]);
+  const [well, setWell] = useState([]);
+  const [proximas, setProximas] = useState([]);
+  const [lib, setLib] = useState([]);
+  const [busca, setBusca] = useState('');
+  const [ses, setSes] = useState(NUEVA());
+  const [filas, setFilas] = useState([]);
+  const [msg, setMsg] = useState(null);
+  const [nuevoEj, setNuevoEj] = useState({ nombre: '', grupo: '', video_url: '' });
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('profiles').select('*').eq('entrenador_id', user.id).order('nombre').then(({ data }) => { setClientes(data || []); if (data?.length) setCli(data[0]); });
+    cargarLib();
+  }, [user]);
+  const cargarLib = () => supabase.from('ejercicios').select('*').order('nombre').then(({ data }) => setLib(data || []));
+
+  const cargarCliente = async (c) => {
+    const hace7 = new Date(); hace7.setDate(hace7.getDate() - 7);
+    const [l, w, p] = await Promise.all([
+      supabase.from('lesiones').select('*').eq('usuario_id', c.id).eq('activa', true),
+      supabase.from('wellness').select('*').eq('usuario_id', c.id).gte('fecha', hace7.toISOString().slice(0, 10)),
+      supabase.from('sesiones').select('*').eq('usuario_id', c.id).gte('fecha', hoyISO()).order('fecha').limit(10),
+    ]);
+    setLesiones(l.data || []); setWell(w.data || []); setProximas(p.data || []);
+  };
+  useEffect(() => { if (cli) cargarCliente(cli); }, [cli]);
+
+  const restricciones = useMemo(() => [...new Set(lesiones.flatMap((l) => l.restricciones))], [lesiones]);
+  const visibles = lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r)) && e.nombre.toLowerCase().includes(busca.toLowerCase()));
+  const ocultos = lib.length - lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r))).length;
+  const wMedia = well.length ? (well.reduce((a, x) => a + x.fatiga + x.sueno + x.dolor + x.estres + x.animo, 0) / well.length).toFixed(1) : '—';
+
+  const anadir = (e) => setFilas([...filas, { nombre: e.nombre, ejercicio_id: e.id, series: 3, reps: '10', intensidad: 'RIR 2', descanso: '1:30' }]);
+  const editar = (i, k, v) => setFilas(filas.map((f, j) => (j === i ? { ...f, [k]: v } : f)));
+  const quitar = (i) => setFilas(filas.filter((_, j) => j !== i));
+  const mover = (i, d) => { const n = [...filas]; const t = n[i + d]; if (!t) return; n[i + d] = n[i]; n[i] = t; setFilas(n); };
+
+  const asignar = async () => {
+    if (!cli || !ses.titulo) return setMsg({ tipo: 'error', txt: 'Elige un cliente y pon un título a la sesión.' });
+    const { data, error } = await supabase.from('sesiones').insert({ ...ses, hora: ses.hora || null, usuario_id: cli.id, entrenador_id: user.id }).select().single();
+    if (error) return setMsg({ tipo: 'error', txt: error.message });
+    if (filas.length) {
+      const { error: e2 } = await supabase.from('sesion_ejercicios').insert(filas.map((f, i) => ({ ...f, series: Number(f.series) || 1, sesion_id: data.id, orden: i })));
+      if (e2) return setMsg({ tipo: 'error', txt: e2.message });
+    }
+    setMsg({ tipo: 'aviso', txt: `Sesión asignada a ${cli.nombre} para el ${ses.fecha}.` });
+    setSes({ ...NUEVA(), fecha: ses.fecha, tipo: ses.tipo }); setFilas([]); cargarCliente(cli);
+  };
+  const crearEj = async (e) => {
+    e.preventDefault();
+    await supabase.from('ejercicios').insert({ ...nuevoEj, creado_por: user.id });
+    setNuevoEj({ nombre: '', grupo: '', video_url: '' }); cargarLib();
+  };
+
+  if (cargando) return null;
+  if (perfil?.rol !== 'entrenador') return (
+    <div className="escritorio"><div className="tarjeta">Esta zona es solo para entrenadores. Cambia el tipo de cuenta en <Link href="/perfil">Mis datos</Link>.</div></div>
+  );
+
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100dvh' }}>
+      <aside style={{ flex: '1 1 240px', background: '#111', color: '#fff', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="fila entre"><strong style={{ fontFamily: 'Space Grotesk', fontSize: 20 }}>Vista entrenador</strong><Link href="/" style={{ color: '#5EEAD4', fontSize: 13 }}>Ver app</Link></div>
+        <span style={{ fontSize: 12, color: '#A3A3A3', fontWeight: 600, marginTop: 8 }}>CLIENTES</span>
+        {clientes.length === 0 && <span style={{ fontSize: 13, color: '#A3A3A3' }}>Aún no tienes clientes. Cada cliente te elige como entrenador en "Mis datos".</span>}
+        {clientes.map((c) => (
+          <button key={c.id} onClick={() => setCli(c)} style={{ textAlign: 'left', padding: 12, borderRadius: 12, cursor: 'pointer', color: '#fff',
+            background: cli?.id === c.id ? '#262626' : 'transparent', border: cli?.id === c.id ? '1px solid #2DD4BF' : '1px solid transparent' }}>
+            <strong>{c.nombre || 'Sin nombre'}</strong><div style={{ fontSize: 12, color: '#A3A3A3' }}>{c.objetivo || 'Sin objetivo'}</div>
+          </button>
+        ))}
+      </aside>
+
+      <main style={{ flex: '999 1 640px', minWidth: 0 }} className="escritorio">
+        {cli && <>
+          <div>
+            <span className="peq" style={{ color: 'var(--turq-txt)', fontWeight: 600 }}>{(cli.nombre || '').toUpperCase()}{cli.objetivo ? ` · ${cli.objetivo.toUpperCase()}` : ''}</span>
+            <h1 style={{ fontSize: 28 }}>Nueva sesión</h1>
+          </div>
+          <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))' }}>
+            <div className="dato"><span className="peq">Wellness medio (7 días)</span><b>{wMedia} / 25</b></div>
+            <div className="dato"><span className="peq">Peso</span><b>{cli.peso_kg ? `${cli.peso_kg} kg` : '—'}</b></div>
+            <div className="dato"><span className="peq">Lesiones activas</span><b>{lesiones.length}</b></div>
+          </div>
+          {lesiones.map((l) => (
+            <div key={l.id} className="aviso"><b>{l.zona}{l.diagnostico ? ` · ${l.diagnostico}` : ''}</b> ({l.fase}, dolor {l.dolor}/10){l.restricciones.length ? `: ${l.restricciones.join(', ').toLowerCase()}.` : ''} La biblioteca oculta {ocultos} ejercicios contraindicados.</div>
+          ))}
+
+          <div className="cols">
+            <section className="tarjeta" style={{ flex: '2 1 480px' }}>
+              <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))' }}>
+                <label>Título<input value={ses.titulo} placeholder="Tren inferior" onChange={(e) => setSes({ ...ses, titulo: e.target.value })} /></label>
+                <label>Fecha<input type="date" value={ses.fecha} onChange={(e) => setSes({ ...ses, fecha: e.target.value })} /></label>
+                <label>Hora<input type="time" value={ses.hora} onChange={(e) => setSes({ ...ses, hora: e.target.value })} /></label>
+                <label>Tipo<select value={ses.tipo} onChange={(e) => setSes({ ...ses, tipo: e.target.value })}><option value="fuerza">Fuerza</option><option value="cardio">Cardio</option><option value="movilidad">Movilidad</option></select></label>
+                <label>Duración (min)<input type="number" value={ses.duracion_min} onChange={(e) => setSes({ ...ses, duracion_min: Number(e.target.value) })} /></label>
+              </div>
+              <label>Notas para el cliente<textarea rows={2} value={ses.notas} onChange={(e) => setSes({ ...ses, notas: e.target.value })} /></label>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ minWidth: 620 }}>
+                  <thead><tr><th style={{ width: '32%' }}>Ejercicio</th><th>Series</th><th>Reps</th><th>Intensidad</th><th>Descanso</th><th></th></tr></thead>
+                  <tbody>
+                    {filas.length === 0 && <tr><td colSpan={6} className="peq">Añade ejercicios desde la biblioteca.</td></tr>}
+                    {filas.map((f, i) => (
+                      <tr key={i}>
+                        <td><strong>{f.nombre}</strong></td>
+                        {['series', 'reps', 'intensidad', 'descanso'].map((k) => <td key={k}><input style={{ width: '100%' }} value={f[k]} onChange={(e) => editar(i, k, e.target.value)} /></td>)}
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <button className="chip" aria-label="Subir" onClick={() => mover(i, -1)}>↑</button>{' '}
+                          <button className="chip" aria-label="Bajar" onClick={() => mover(i, 1)}>↓</button>{' '}
+                          <button className="chip" aria-label="Quitar" onClick={() => quitar(i)}>✕</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {msg && <div className={msg.tipo}>{msg.txt}</div>}
+              <button className="btn" onClick={asignar}>Asignar a {cli.nombre || 'cliente'}</button>
+            </section>
+
+            <section className="tarjeta" style={{ flex: '1 1 280px' }}>
+              <h2>Biblioteca de ejercicios</h2>
+              <label>Buscar<input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="glúteo, press…" /></label>
+              {ocultos > 0 && <span className="peq">{ocultos} ocultos por las lesiones de {cli.nombre}</span>}
+              <div style={{ maxHeight: 420, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+                {visibles.map((e) => (
+                  <div key={e.id} className="fila entre" style={{ padding: '8px 0', borderBottom: '1px solid var(--linea)' }}>
+                    <span><strong style={{ fontSize: 14 }}>{e.nombre}</strong><div className="peq">{e.grupo}</div></span>
+                    <button className="chip on" onClick={() => anadir(e)}>+ Añadir</button>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={crearEj} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <strong style={{ fontSize: 14 }}>Nuevo ejercicio</strong>
+                <input required placeholder="Nombre" value={nuevoEj.nombre} onChange={(e) => setNuevoEj({ ...nuevoEj, nombre: e.target.value })} />
+                <input placeholder="Grupo muscular" value={nuevoEj.grupo} onChange={(e) => setNuevoEj({ ...nuevoEj, grupo: e.target.value })} />
+                <input placeholder="Enlace de YouTube (no listado)" value={nuevoEj.video_url} onChange={(e) => setNuevoEj({ ...nuevoEj, video_url: e.target.value })} />
+                <button className="btn sec">Guardar en la biblioteca</button>
+              </form>
+            </section>
+          </div>
+
+          <section className="tarjeta">
+            <h2>Próximas sesiones de {cli.nombre}</h2>
+            {proximas.length === 0 && <span className="peq">Ninguna todavía.</span>}
+            {proximas.map((s) => <div key={s.id} className="fila entre" style={{ borderBottom: '1px solid var(--linea)', padding: '6px 0' }}><span>{s.fecha} · <strong>{s.titulo}</strong> ({s.tipo})</span><span className="peq">{s.completada ? `Hecha · RPE ${s.rpe ?? '—'}` : 'Pendiente'}</span></div>)}
+          </section>
+        </>}
+      </main>
+    </div>
+  );
+}

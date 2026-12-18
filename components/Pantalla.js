@@ -1,0 +1,69 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { supabase } from '@/lib/supabase';
+
+const I = {
+  inicio: <path d="M3 11l9-7 9 7v9H3z" />,
+  cal: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  pesa: <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />,
+  salud: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />,
+};
+const Icono = ({ d }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{d}</svg>
+);
+
+export default function Pantalla({ titulo, subtitulo, volver, children, perfil }) {
+  const ruta = usePathname();
+  const [menu, setMenu] = useState(false);
+  const tabs = [
+    ['/', 'Inicio', I.inicio],
+    ['/calendario', 'Calendario', I.cal],
+    ['/entrenar', 'Entrenar', I.pesa],
+    ['/wellness', 'Wellness', I.salud],
+  ];
+  return (
+    <div className="app">
+      <header className="cab">
+        <div className="fila" style={{ gap: 10 }}>
+          {volver && (
+            <Link href={volver} className="icono-btn" aria-label="Volver">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </Link>
+          )}
+          <div>
+            {subtitulo && <div className="sub">{subtitulo}</div>}
+            <h1>{titulo}</h1>
+          </div>
+        </div>
+        <button className="icono-btn" aria-label="Abrir menú" onClick={() => setMenu(true)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </header>
+      <main className="contenido">{children}</main>
+      <nav className="barra">
+        {tabs.map(([href, txt, ic]) => (
+          <Link key={href} href={href} className={ruta === href ? 'activo' : ''}>
+            <Icono d={ic} />{txt}
+          </Link>
+        ))}
+      </nav>
+      {menu && (
+        <div className="velo" onClick={() => setMenu(false)}>
+          <div className="panel" onClick={(e) => e.stopPropagation()}>
+            <div className="fila entre"><strong style={{ fontSize: 20 }}>Menú</strong>
+              <button className="icono-btn" aria-label="Cerrar menú" onClick={() => setMenu(false)}>✕</button></div>
+            <Link href="/calendario">Calendario</Link>
+            <Link href="/entrenar">Fuerza, cardio y movilidad</Link>
+            <Link href="/wellness">Wellness diario</Link>
+            <Link href="/lesiones">Mis lesiones</Link>
+            <Link href="/perfil">Mis datos</Link>
+            {perfil?.rol === 'entrenador' && <Link href="/entrenador" className="btn">Creador de rutinas</Link>}
+            <button className="btn sec" onClick={async () => { await supabase.auth.signOut(); location.href = '/login'; }}>Cerrar sesión</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
