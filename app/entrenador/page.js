@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
+import Recomendaciones from '@/components/Recomendaciones';
 
 const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
 
@@ -96,7 +97,8 @@ export default function Entrenador() {
             <div className="dato"><span className="peq">Lesiones activas</span><b>{lesiones.length}</b></div>
           </div>
           {lesiones.map((l) => (
-            <div key={l.id} className="aviso"><b>{l.zona}{l.diagnostico ? ` · ${l.diagnostico}` : ''}</b> ({l.fase}, dolor {l.dolor}/10){l.restricciones.length ? `: ${l.restricciones.join(', ').toLowerCase()}.` : ''} La biblioteca oculta {ocultos} ejercicios contraindicados.</div>
+            <div key={l.id} className="aviso"><b>{l.zona}{l.diagnostico ? ` · ${l.diagnostico}` : ''}</b> ({l.fase}, dolor {l.dolor}/10){l.restricciones.length ? `: ${l.restricciones.join(', ').toLowerCase()}.` : ''} La biblioteca oculta {ocultos} ejercicios contraindicados.
+              <div style={{ marginTop: 8 }}><Recomendaciones lesion={l} onAnadir={(n) => setFilas((fs) => [...fs, { nombre: n, ejercicio_id: null, series: 3, reps: '10', intensidad: 'RPE 6', descanso: '1:00' }])} /></div></div>
           ))}
 
           <div className="cols">

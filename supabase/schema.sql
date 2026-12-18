@@ -174,3 +174,7 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on all functions in schema public to authenticated;
+
+-- Cambios del 18/12: varios objetivos y perímetro de cintura.
+alter table public.profiles add column if not exists objetivos text[] not null default '{}';
+alter table public.profiles add column if not exists cintura_cm numeric;

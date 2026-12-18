@@ -4,6 +4,8 @@ import Link from 'next/link';
 import Pantalla from '@/components/Pantalla';
 import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
+import { imc } from '@/lib/datos';
+import Recomendaciones from '@/components/Recomendaciones';
 
 function lunes(d = new Date()) {
   const x = new Date(d); const dia = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dia);
@@ -14,12 +16,14 @@ export default function Inicio() {
   const { user, perfil, cargando } = useSesion();
   const [semana, setSemana] = useState([]);
   const [well, setWell] = useState(null);
+  const [lesiones, setLesiones] = useState([]);
 
   useEffect(() => {
     if (!user) return;
     const ini = lunes(); const fin = new Date(ini); fin.setDate(fin.getDate() + 6);
     supabase.from('sesiones').select('*').eq('usuario_id', user.id).gte('fecha', ini).lte('fecha', fin.toISOString().slice(0, 10)).order('fecha')
       .then(({ data }) => setSemana(data || []));
+    supabase.from('lesiones').select('*').eq('usuario_id', user.id).eq('activa', true).then(({ data }) => setLesiones(data || []));
     supabase.from('wellness').select('*').eq('usuario_id', user.id).eq('fecha', hoyISO()).maybeSingle().then(({ data }) => setWell(data));
   }, [user]);
 
@@ -48,7 +52,7 @@ export default function Inicio() {
       <section className="rejilla">
         <div className="dato"><span className="peq">Peso</span><b>{perfil?.peso_kg ? `${perfil.peso_kg} kg` : '—'}</b></div>
         <div className="dato"><span className="peq">Altura</span><b>{perfil?.altura_cm ? `${perfil.altura_cm} cm` : '—'}</b></div>
-        <div className="dato"><span className="peq">% graso</span><b>{perfil?.grasa_pct ? `${perfil.grasa_pct}%` : '—'}</b></div>
+        <div className="dato"><span className="peq">IMC</span><b>{imc(perfil?.peso_kg, perfil?.altura_cm) || '—'}</b></div>
       </section>
       {!perfil?.peso_kg && <Link href="/perfil" className="aviso">Completa tus datos (peso, altura, objetivo) →</Link>}
 
@@ -63,6 +67,10 @@ export default function Inicio() {
           </span>
           <span>{s.completada ? '✓' : '›'}</span>
         </Link>
+      ))}
+
+      {lesiones.map((l) => (
+        <Link key={l.id} href="/lesiones" className="tarjeta" style={{ color: 'var(--texto)' }}><Recomendaciones lesion={l} /></Link>
       ))}
 
       <Link href="/wellness" className="item entre">

@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 import Pantalla from '@/components/Pantalla';
 import { useSesion } from '@/components/useSesion';
 import { supabase, RESTRICCIONES } from '@/lib/supabase';
+import { ZONAS, FASES } from '@/lib/datos';
+import Recomendaciones from '@/components/Recomendaciones';
 
-const VACIA = { zona: '', diagnostico: '', fecha_informe: '', fase: 'Readaptación', dolor: 0, restricciones: [] };
+const VACIA = { zona: 'Rodilla', diagnostico: '', fecha_informe: '', fase: 'Readaptación', dolor: 0, restricciones: [] };
 
 export default function Lesiones() {
   const { user, perfil } = useSesion();
@@ -28,6 +30,7 @@ export default function Lesiones() {
     await supabase.from('lesiones').insert({ ...f, usuario_id: user.id, fecha_informe: f.fecha_informe || null });
     setF(VACIA); cargar();
   };
+  const cambiarFase = async (id, fase) => { await supabase.from('lesiones').update({ fase }).eq('id', id); cargar(); };
   const alta = async (id) => { await supabase.from('lesiones').update({ activa: false }).eq('id', id); cargar(); };
 
   return (
@@ -37,18 +40,20 @@ export default function Lesiones() {
           <div className="fila entre"><strong>{l.zona}</strong><span className="peq">{l.fase} · dolor {l.dolor}/10</span></div>
           {l.diagnostico && <span>{l.diagnostico}</span>}
           {l.restricciones.length > 0 && <div className="chips">{l.restricciones.map((r) => <span key={r} className="chip on">{r}</span>)}</div>}
+          <div className="aviso"><Recomendaciones lesion={l} /></div>
+          <label>Fase actual<select value={l.fase || 'Readaptación'} onChange={(e) => cambiarFase(l.id, e.target.value)}>{FASES.map((x) => <option key={x}>{x}</option>)}</select></label>
           <button className="btn sec" onClick={() => alta(l.id)}>Ya estoy recuperado</button>
         </section>
       ))}
       <form className="tarjeta" onSubmit={guardar}>
         <h2>Añadir lesión</h2>
         <div className="rejilla" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
-          <label>Zona<input required placeholder="Rodilla derecha" value={f.zona} onChange={(e) => setF({ ...f, zona: e.target.value })} /></label>
+          <label>Zona<select value={f.zona} onChange={(e) => setF({ ...f, zona: e.target.value })}>{ZONAS.map((z) => <option key={z}>{z}</option>)}</select></label>
           <label>Fecha del informe<input type="date" value={f.fecha_informe} onChange={(e) => setF({ ...f, fecha_informe: e.target.value })} /></label>
         </div>
-        <label>Diagnóstico (tal como aparece en el informe)<input value={f.diagnostico} onChange={(e) => setF({ ...f, diagnostico: e.target.value })} /></label>
+        <label>Lado y diagnóstico (tal como aparece en el informe)<input value={f.diagnostico} onChange={(e) => setF({ ...f, diagnostico: e.target.value })} /></label>
         <div className="rejilla" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
-          <label>Fase<select value={f.fase} onChange={(e) => setF({ ...f, fase: e.target.value })}><option>Aguda</option><option>Readaptación</option><option>Vuelta al deporte</option></select></label>
+          <label>Fase<select value={f.fase} onChange={(e) => setF({ ...f, fase: e.target.value })}>{FASES.map((x) => <option key={x}>{x}</option>)}</select></label>
           <label>Dolor hoy (0–10)<input type="number" min="0" max="10" value={f.dolor} onChange={(e) => setF({ ...f, dolor: Number(e.target.value) })} /></label>
         </div>
         <span className="peq" style={{ fontWeight: 600 }}>Restricciones que indica el médico o fisio</span>
@@ -56,6 +61,7 @@ export default function Lesiones() {
         {afectados.length > 0 && (
           <div className="aviso">Se ocultarán de tus rutinas: {afectados.map((a) => a.nombre).join(', ')}. Tu entrenador revisará los cambios.</div>
         )}
+        <Recomendaciones lesion={f} />
         <button className="btn">Guardar y avisar al entrenador</button>
       </form>
     </Pantalla>

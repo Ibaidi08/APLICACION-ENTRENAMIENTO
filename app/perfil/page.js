@@ -3,6 +3,10 @@ import { useEffect, useState } from 'react';
 import Pantalla from '@/components/Pantalla';
 import { useSesion } from '@/components/useSesion';
 import { supabase } from '@/lib/supabase';
+import { OBJETIVOS, imc } from '@/lib/datos';
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const ANIO = new Date().getFullYear();
 
 export default function Perfil() {
   const { user, perfil, recargar, cargando, error } = useSesion();
@@ -12,8 +16,13 @@ export default function Perfil() {
 
   useEffect(() => {
     if (!perfil) return;
-    setF({ nombre: perfil.nombre || '', peso_kg: perfil.peso_kg ?? '', altura_cm: perfil.altura_cm ?? '', grasa_pct: perfil.grasa_pct ?? '',
-      fecha_nacimiento: perfil.fecha_nacimiento || '', objetivo: perfil.objetivo || '', rol: perfil.rol, entrenador_id: perfil.entrenador_id || '' });
+    const [a, m, d] = (perfil.fecha_nacimiento || '--').split('-');
+    setF({
+      nombre: perfil.nombre || '', peso_kg: perfil.peso_kg ?? '', altura_cm: perfil.altura_cm ?? '', cintura_cm: perfil.cintura_cm ?? '',
+      dia: d ? String(Number(d)) : '', mes: m ? String(Number(m)) : '', anio: a || '',
+      objetivos: perfil.objetivos?.length ? perfil.objetivos : perfil.objetivo ? [perfil.objetivo] : [],
+      rol: perfil.rol, entrenador_id: perfil.entrenador_id || '',
+    });
     supabase.from('profiles').select('id, nombre').eq('rol', 'entrenador').then(({ data }) => setEntrenadores(data || []));
   }, [perfil]);
 
@@ -22,32 +31,64 @@ export default function Perfil() {
       <div className={error ? 'error' : 'tarjeta peq'}>{error ? `No se pudo cargar tu perfil: ${error}` : cargando ? 'Cargando…' : 'No se encontró tu perfil.'}</div>
     </Pantalla>
   );
-  const num = (x) => (x === '' ? null : Number(x));
+
+  const cambia = (k, v) => { setF({ ...f, [k]: v }); setOk(false); };
+  const num = (x) => (x === '' ? null : Number(String(x).replace(',', '.')));
+  const toggleObj = (o) => cambia('objetivos', f.objetivos.includes(o) ? f.objetivos.filter((x) => x !== o) : [...f.objetivos, o]);
+  const fecha = f.dia && f.mes && f.anio ? `${f.anio}-${f.mes.padStart(2, '0')}-${f.dia.padStart(2, '0')}` : null;
+
   const guardar = async (e) => {
     e.preventDefault();
-    const { error: e2 } = await supabase.from('profiles').update({ ...f, peso_kg: num(f.peso_kg), altura_cm: num(f.altura_cm), grasa_pct: num(f.grasa_pct),
-      fecha_nacimiento: f.fecha_nacimiento || null, entrenador_id: f.entrenador_id || null }).eq('id', user.id);
+    const { error: e2 } = await supabase.from('profiles').update({
+      nombre: f.nombre, peso_kg: num(f.peso_kg), altura_cm: num(f.altura_cm), cintura_cm: num(f.cintura_cm),
+      fecha_nacimiento: fecha, objetivos: f.objetivos, objetivo: f.objetivos.join(', ') || null,
+      rol: f.rol, entrenador_id: f.entrenador_id || null,
+    }).eq('id', user.id);
     if (e2) return alert('No se pudo guardar: ' + e2.message);
     setOk(true); recargar();
   };
-  const campo = (k, t, tipo = 'text') => <label>{t}<input type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} step="any" value={f[k]} onChange={(e) => { setF({ ...f, [k]: e.target.value }); setOk(false); }} /></label>;
+  const campo = (k, t, decimal) => (
+    <label>{t}<input inputMode={decimal ? 'decimal' : undefined} value={f[k]} onChange={(e) => cambia(k, e.target.value)} /></label>
+  );
+  const valorImc = imc(num(f.peso_kg), num(f.altura_cm));
 
   return (
     <Pantalla titulo="Mis datos" volver="/" perfil={perfil}>
       <form className="tarjeta" onSubmit={guardar}>
         {campo('nombre', 'Nombre')}
         <div className="rejilla">
-          {campo('peso_kg', 'Peso (kg)', 'number')}
-          {campo('altura_cm', 'Altura (cm)', 'number')}
-          {campo('grasa_pct', '% graso', 'number')}
+          {campo('peso_kg', 'Peso (kg)', true)}
+          {campo('altura_cm', 'Altura (cm)', true)}
+          {campo('cintura_cm', 'Cintura (cm)', true)}
         </div>
-        {campo('fecha_nacimiento', 'Fecha de nacimiento', 'date')}
-        <label>Objetivo<select value={f.objetivo} onChange={(e) => setF({ ...f, objetivo: e.target.value })}>
-          <option value="">Elige uno</option><option>Fuerza e hipertrofia</option><option>Rendimiento en resistencia</option>
-          <option>Pérdida de grasa</option><option>Salud y movilidad</option><option>Readaptación de lesión</option></select></label>
-        <label>Mi entrenador<select value={f.entrenador_id} onChange={(e) => setF({ ...f, entrenador_id: e.target.value })}>
+        <span className="peq">
+          {valorImc ? <>IMC: <b style={{ color: 'var(--texto)' }}>{valorImc}</b>. </> : null}
+          La cintura se mide con una cinta a la altura del ombligo, de pie y sin apretar. Es opcional.
+        </span>
+
+        <span className="peq" style={{ fontWeight: 600 }}>Fecha de nacimiento</span>
+        <div className="rejilla">
+          <select aria-label="Día" value={f.dia} onChange={(e) => cambia('dia', e.target.value)}>
+            <option value="">Día</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+          </select>
+          <select aria-label="Mes" value={f.mes} onChange={(e) => cambia('mes', e.target.value)}>
+            <option value="">Mes</option>{MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+          <select aria-label="Año" value={f.anio} onChange={(e) => cambia('anio', e.target.value)}>
+            <option value="">Año</option>{Array.from({ length: 90 }, (_, i) => ANIO - 10 - i).map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </div>
+
+        <span className="peq" style={{ fontWeight: 600 }}>Objetivos (puedes elegir varios)</span>
+        <div className="chips">
+          {OBJETIVOS.map((o) => (
+            <button type="button" key={o} className={`chip ${f.objetivos.includes(o) ? 'on' : ''}`} aria-pressed={f.objetivos.includes(o)} onClick={() => toggleObj(o)}>{o}</button>
+          ))}
+        </div>
+
+        <label>Mi entrenador<select value={f.entrenador_id} onChange={(e) => cambia('entrenador_id', e.target.value)}>
           <option value="">Sin entrenador</option>{entrenadores.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
-        <label>Tipo de cuenta<select value={f.rol} onChange={(e) => setF({ ...f, rol: e.target.value })}>
+        <label>Tipo de cuenta<select value={f.rol} onChange={(e) => cambia('rol', e.target.value)}>
           <option value="usuario">Usuario</option><option value="entrenador">Entrenador</option></select></label>
         <button className="btn">{ok ? 'Guardado ✓' : 'Guardar'}</button>
       </form>
