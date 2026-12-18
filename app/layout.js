@@ -1,4 +1,5 @@
 import './globals.css';
+import Bienvenida from '@/components/Bienvenida';
 
 export const metadata = {
   title: 'ATLAS Pulse',
@@ -15,8 +16,12 @@ export default function RootLayout({ children }) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Black+Ops+One&family=Orbitron:wght@700&display=swap" rel="stylesheet" />
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+        <meta name="apple-mobile-web-app-title" content="ATLAS Pulse" />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('bienvenida')||location.pathname==='/login')document.documentElement.classList.add('sin-bienvenida')}catch(e){}" }} />
       </head>
-      <body>{children}</body>
+      <body><Bienvenida />{children}</body>
     </html>
   );
 }
