@@ -5,6 +5,7 @@ import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import Recomendaciones from '@/components/Recomendaciones';
 import Marca from '@/components/Marca';
+import { CampoFecha, CampoHora } from '@/components/CampoFecha';
 
 const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
 
@@ -63,7 +64,7 @@ export default function Entrenador() {
       const { error: e2 } = await supabase.from('sesion_ejercicios').insert(filas.map((f, i) => ({ ...f, series: Number(f.series) || 1, sesion_id: data.id, orden: i })));
       if (e2) return setMsg({ tipo: 'error', txt: e2.message });
     }
-    setMsg({ tipo: 'aviso', txt: `Sesión asignada a ${cli.nombre} para el ${ses.fecha}.` });
+    setMsg({ tipo: 'aviso', txt: `Sesión asignada a ${cli.yo ? 'ti' : cli.nombre} para el ${new Date(ses.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}. Ya está en el calendario.` });
     setSes({ ...NUEVA(), fecha: ses.fecha, tipo: ses.tipo }); setFilas([]); cargarCliente(cli);
   };
   const crearEj = async (e) => {
@@ -111,10 +112,10 @@ export default function Entrenador() {
 
           <div className="cols">
             <section className="tarjeta" style={{ flex: '2 1 480px' }}>
-              <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))' }}>
+              <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))' }}>
                 <label>Título<input value={ses.titulo} placeholder="Tren inferior" onChange={(e) => setSes({ ...ses, titulo: e.target.value })} /></label>
-                <label>Fecha<input type="date" value={ses.fecha} onChange={(e) => setSes({ ...ses, fecha: e.target.value })} /></label>
-                <label>Hora<input type="time" value={ses.hora} onChange={(e) => setSes({ ...ses, hora: e.target.value })} /></label>
+                <CampoFecha etiqueta="Fecha" value={ses.fecha} onChange={(v) => setSes({ ...ses, fecha: v })} />
+                <CampoHora etiqueta="Hora" value={ses.hora} onChange={(v) => setSes({ ...ses, hora: v })} />
                 <label>Tipo<select value={ses.tipo} onChange={(e) => setSes({ ...ses, tipo: e.target.value })}><option value="fuerza">Fuerza</option><option value="cardio">Cardio</option><option value="movilidad">Movilidad</option></select></label>
                 <label>Duración (min)<input type="number" value={ses.duracion_min} onChange={(e) => setSes({ ...ses, duracion_min: Number(e.target.value) })} /></label>
               </div>
@@ -167,7 +168,7 @@ export default function Entrenador() {
           <section className="tarjeta">
             <h2>Próximas sesiones de {cli.nombre}</h2>
             {proximas.length === 0 && <span className="peq">Ninguna todavía.</span>}
-            {proximas.map((s) => <div key={s.id} className="fila entre" style={{ borderBottom: '1px solid var(--linea)', padding: '6px 0' }}><span>{s.fecha} · <strong>{s.titulo}</strong> ({s.tipo})</span><span className="peq">{s.completada ? `Hecha · RPE ${s.rpe ?? '—'}` : 'Pendiente'}</span></div>)}
+            {proximas.map((s) => <div key={s.id} className="fila entre" style={{ borderBottom: '1px solid var(--linea)', padding: '6px 0' }}><span>{new Date(s.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}{s.hora ? ` · ${s.hora.slice(0, 5)}` : ''} · <strong>{s.titulo}</strong> ({s.tipo})</span><span className="peq">{s.completada ? `Hecha · RPE ${s.rpe ?? '—'}` : 'Pendiente'}</span></div>)}
           </section>
         </>}
       </main>

@@ -111,3 +111,17 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
   .dia-panel{position:sticky;top:20px;padding:22px;gap:14px}
   .dia-titulo{font-size:32px}
 }
+
+/* Selector de fecha y hora propios */
+.campo{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--texto2);position:relative}
+.campo-btn{white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:11px 12px;font-size:15px;font-weight:500;color:var(--texto);cursor:pointer;min-height:44px}
+.campo-btn:hover{border-color:var(--turq-txt)}
+.cal-pop{position:absolute;top:100%;left:0;z-index:50;margin-top:6px;width:300px;background:#fff;border:1px solid var(--borde);border-radius:16px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px;color:var(--texto);font-size:14px}
+.cal-nav{width:36px;height:36px;border-radius:10px;border:1px solid var(--borde);background:var(--tarjeta);cursor:pointer;font-size:18px}
+.cal-rejilla{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-dia-sem{font-size:11px;color:var(--texto2);padding:4px 0}
+.cal-dia{height:36px;border:none;border-radius:10px;background:transparent;cursor:pointer;font-size:14px;color:var(--texto)}
+.cal-dia:hover{background:var(--tarjeta2)}
+.cal-dia.hoy{background:var(--turq-claro)}
+.cal-dia.sel{background:#111;color:#fff;font-weight:700}
+.campo select{min-width:0}

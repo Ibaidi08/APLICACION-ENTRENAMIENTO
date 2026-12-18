@@ -5,6 +5,7 @@ import { useSesion } from '@/components/useSesion';
 import { supabase, RESTRICCIONES } from '@/lib/supabase';
 import { ZONAS, FASES } from '@/lib/datos';
 import Recomendaciones from '@/components/Recomendaciones';
+import { CampoFecha } from '@/components/CampoFecha';
 
 const VACIA = { zona: 'Rodilla', diagnostico: '', fecha_informe: '', fase: 'Readaptación', dolor: 0, restricciones: [] };
 
@@ -49,7 +50,7 @@ export default function Lesiones() {
         <h2>Añadir lesión</h2>
         <div className="rejilla" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
           <label>Zona<select value={f.zona} onChange={(e) => setF({ ...f, zona: e.target.value })}>{ZONAS.map((z) => <option key={z}>{z}</option>)}</select></label>
-          <label>Fecha del informe<input type="date" value={f.fecha_informe} onChange={(e) => setF({ ...f, fecha_informe: e.target.value })} /></label>
+          <CampoFecha etiqueta="Fecha del informe" value={f.fecha_informe} rapidos={false} onChange={(v) => setF({ ...f, fecha_informe: v })} />
         </div>
         <label>Lado y diagnóstico (tal como aparece en el informe)<input value={f.diagnostico} onChange={(e) => setF({ ...f, diagnostico: e.target.value })} /></label>
         <div className="rejilla" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
