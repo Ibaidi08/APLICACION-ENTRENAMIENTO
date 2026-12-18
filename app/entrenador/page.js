@@ -8,7 +8,7 @@ import Marca from '@/components/Marca';
 import { CampoFecha, CampoHora } from '@/components/CampoFecha';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
 import FichaEjercicio from '@/components/FichaEjercicio';
-import { TIPOS, TIPO } from '@/lib/tiposEjercicio';
+import { TIPOS, TIPO, GRUPOS, enGrupo } from '@/lib/tiposEjercicio';
 
 const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
 
@@ -23,6 +23,7 @@ export default function Entrenador() {
   const [busca, setBusca] = useState('');
   const [tipoLib, setTipoLib] = useState('todos');
   const [ficha, setFicha] = useState(null);
+  const [grupoLib, setGrupoLib] = useState('todos');
   const [ses, setSes] = useState(NUEVA());
   const [filas, setFilas] = useState([]);
   const [msg, setMsg] = useState(null);
@@ -52,7 +53,7 @@ export default function Entrenador() {
   useEffect(() => { if (cli) cargarCliente(cli); }, [cli]);
 
   const restricciones = useMemo(() => [...new Set(lesiones.flatMap((l) => l.restricciones))], [lesiones]);
-  const visibles = lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r)) && (tipoLib === 'todos' || (e.tipo || 'otros') === tipoLib)
+  const visibles = lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r)) && (tipoLib === 'todos' || (e.tipo || 'otros') === tipoLib) && enGrupo(e, grupoLib)
     && (e.nombre.toLowerCase().includes(busca.toLowerCase()) || (e.musculos || []).some((m) => m.toLowerCase().includes(busca.toLowerCase()))));
   const ocultos = lib.length - lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r))).length;
   const wMedia = well.length ? (well.reduce((a, x) => a + x.fatiga + x.sueno + x.dolor + x.estres + x.animo, 0) / well.length).toFixed(1) : '—';
@@ -158,6 +159,10 @@ export default function Entrenador() {
                 <option value="todos">Todos los tipos</option>
                 {TIPOS.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
               </select>
+              <select aria-label="Grupo muscular" value={grupoLib} onChange={(e) => setGrupoLib(e.target.value)}>
+                <option value="todos">Todos los grupos musculares</option>
+                {GRUPOS.map((g) => <option key={g.id} value={g.id}>{g.nombre}</option>)}
+              </select>
               {ocultos > 0 && <span className="peq">{ocultos} ocultos por las lesiones de {cli.nombre}</span>}
               <div style={{ maxHeight: 420, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
                 {visibles.map((e) => (
@@ -190,7 +195,7 @@ export default function Entrenador() {
           </section>
         </>}
       </main>
-      <FichaEjercicio ejercicio={ficha} onCerrar={() => setFicha(null)} />
+      <FichaEjercicio ejercicio={ficha} onCerrar={() => setFicha(null)} editable onCambio={(n) => setLib((l) => l.map((x) => (x.id === n.id ? n : x)))} />
     </div>
   );
 }
