@@ -7,6 +7,7 @@ import Recomendaciones from '@/components/Recomendaciones';
 import Marca from '@/components/Marca';
 import { CampoFecha, CampoHora } from '@/components/CampoFecha';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
+import FichaEjercicio from '@/components/FichaEjercicio';
 import { TIPOS, TIPO } from '@/lib/tiposEjercicio';
 
 const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
@@ -21,6 +22,7 @@ export default function Entrenador() {
   const [lib, setLib] = useState([]);
   const [busca, setBusca] = useState('');
   const [tipoLib, setTipoLib] = useState('todos');
+  const [ficha, setFicha] = useState(null);
   const [ses, setSes] = useState(NUEVA());
   const [filas, setFilas] = useState([]);
   const [msg, setMsg] = useState(null);
@@ -131,7 +133,9 @@ export default function Entrenador() {
                     {filas.length === 0 && <tr><td colSpan={6} className="peq">Añade ejercicios desde la biblioteca.</td></tr>}
                     {filas.map((f, i) => (
                       <tr key={i}>
-                        <td><strong>{f.nombre}</strong></td>
+                        <td>{(() => { const ej = lib.find((x) => x.id === f.ejercicio_id); return ej
+                          ? <button type="button" className="ej-mini" onClick={() => setFicha(ej)}><span style={{ width: 44, flex: 'none', borderRadius: 6, overflow: 'hidden' }}><ImagenEjercicio ejercicio={ej} alto={32} animar={false} /></span><strong>{f.nombre}</strong></button>
+                          : <strong>{f.nombre}</strong>; })()}</td>
                         {['series', 'reps', 'intensidad', 'descanso'].map((k) => <td key={k}><input style={{ width: '100%' }} value={f[k]} onChange={(e) => editar(i, k, e.target.value)} /></td>)}
                         <td style={{ whiteSpace: 'nowrap' }}>
                           <button className="chip" aria-label="Subir" onClick={() => mover(i, -1)}>↑</button>{' '}
@@ -158,8 +162,10 @@ export default function Entrenador() {
               <div style={{ maxHeight: 420, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
                 {visibles.map((e) => (
                   <div key={e.id} className="fila entre" style={{ padding: '8px 0', borderBottom: '1px solid var(--linea)', gap: 10 }}>
-                    <span style={{ width: 64, flex: 'none', borderRadius: 8, overflow: 'hidden' }}><ImagenEjercicio ejercicio={e} alto={44} animar={false} /></span>
-                    <span style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 14 }}>{e.nombre}</strong><div className="peq">{TIPO[e.tipo || 'otros']?.nombre}{e.grupo ? ` · ${e.grupo}` : ''}</div></span>
+                    <button type="button" className="ej-mini" onClick={() => setFicha(e)} title="Ver en grande">
+                      <span style={{ width: 64, flex: 'none', borderRadius: 8, overflow: 'hidden' }}><ImagenEjercicio ejercicio={e} alto={44} animar={false} /></span>
+                      <span style={{ flex: 1, minWidth: 0 }}><strong style={{ fontSize: 14 }}>{e.nombre}</strong><div className="peq">{TIPO[e.tipo || 'otros']?.nombre}{e.grupo ? ` · ${e.grupo}` : ''} · <span style={{ color: 'var(--turq-txt)' }}>ver</span></div></span>
+                    </button>
                     <button className="chip on" onClick={() => anadir(e)}>+ Añadir</button>
                   </div>
                 ))}
@@ -184,6 +190,7 @@ export default function Entrenador() {
           </section>
         </>}
       </main>
+      <FichaEjercicio ejercicio={ficha} onCerrar={() => setFicha(null)} />
     </div>
   );
 }

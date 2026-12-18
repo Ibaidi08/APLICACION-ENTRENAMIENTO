@@ -5,6 +5,8 @@ import Pantalla from '@/components/Pantalla';
 import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { COLOR_TIPO } from '@/lib/colores';
+import ImagenEjercicio from '@/components/ImagenEjercicio';
+import FichaEjercicio from '@/components/FichaEjercicio';
 
 const may = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -16,6 +18,7 @@ export default function Calendario() {
   const [sel, setSel] = useState(hoyISO());
   const [ses, setSes] = useState([]);
   const [ejs, setEjs] = useState({});
+  const [ficha, setFicha] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -33,7 +36,7 @@ export default function Calendario() {
 
   useEffect(() => {
     if (!idsDia) return setEjs({});
-    supabase.from('sesion_ejercicios').select('*').in('sesion_id', idsDia.split(',').map(Number)).order('orden')
+    supabase.from('sesion_ejercicios').select('*, ejercicios(*)').in('sesion_id', idsDia.split(',').map(Number)).order('orden')
       .then(({ data }) => {
         const g = {};
         (data || []).forEach((e) => { (g[e.sesion_id] = g[e.sesion_id] || []).push(e); });
@@ -103,7 +106,9 @@ export default function Calendario() {
               <ol className="dia-ejs">
                 {ejs[s.id].map((e) => (
                   <li key={e.id}>
-                    <strong>{e.nombre}</strong>
+                    {e.ejercicios
+                      ? <button type="button" className="ej-mini" onClick={() => setFicha(e.ejercicios)}><span style={{ width: 52, flex: 'none', borderRadius: 8, overflow: 'hidden' }}><ImagenEjercicio ejercicio={e.ejercicios} alto={36} animar={false} /></span><strong>{e.nombre}</strong></button>
+                      : <strong>{e.nombre}</strong>}
                     <span className="peq">{e.series} × {e.reps}{e.intensidad ? ` · ${e.intensidad}` : ''}{e.descanso ? ` · descanso ${e.descanso}` : ''}</span>
                   </li>
                 ))}
@@ -113,6 +118,7 @@ export default function Calendario() {
           </article>
         ))}
       </section>
+      <FichaEjercicio ejercicio={ficha} onCerrar={() => setFicha(null)} />
     </Pantalla>
   );
 }

@@ -139,6 +139,16 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .ej-img{position:relative;width:100%;overflow:hidden;background:#fff;flex:none}
 .ej-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
 .ej-img.vacia{display:flex;align-items:center;justify-content:center}
-.ej-ficha{background:var(--fondo);border-radius:20px;padding:18px;width:min(560px,94vw);max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:auto}
+.ej-ficha{background:var(--fondo);border-radius:20px;padding:20px;width:min(760px,96vw);max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:auto}
 .ej-ficha .ej-img{border-radius:14px}
 .ej-video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
+.velo-centro{justify-content:center;align-items:center;padding:12px}
+.ej-pasos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.ej-pasos figure{margin:0;background:#fff;border-radius:12px;overflow:hidden}
+.ej-pasos img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.ej-pasos figcaption{font-size:12px;font-weight:600;color:var(--texto2);padding:6px 10px}
+.ej-ver{font-size:12px;font-weight:600;color:var(--turq-txt);margin-top:2px}
+.ej-mini{display:flex;align-items:center;gap:10px;background:none;border:none;padding:0;text-align:left;cursor:pointer;color:inherit;flex:1;min-width:0;font:inherit}
+.ej-mini:hover strong{color:var(--turq-txt)}
+.enlace{background:none;border:none;padding:0;color:var(--turq-txt);font-weight:600;cursor:pointer;text-decoration:underline}
+.dia-ejs li strong{display:block;font-size:15px}

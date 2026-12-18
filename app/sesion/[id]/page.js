@@ -3,6 +3,8 @@ import { use, useEffect, useState } from 'react';
 import Pantalla from '@/components/Pantalla';
 import { useSesion } from '@/components/useSesion';
 import { supabase } from '@/lib/supabase';
+import ImagenEjercicio from '@/components/ImagenEjercicio';
+import FichaEjercicio from '@/components/FichaEjercicio';
 
 // 1RM estimado (Epley con RIR): kg × (1 + (reps + rir) / 30)
 const rm = (kg, reps, rir) => (kg && reps ? Math.round(kg * (1 + (Number(reps) + Number(rir || 0)) / 30)) : null);
@@ -14,12 +16,13 @@ export default function Sesion({ params }) {
   const [ejs, setEjs] = useState([]);
   const [series, setSeries] = useState({});
   const [guardando, setGuardando] = useState(false);
+  const [ficha, setFicha] = useState(null);
 
   useEffect(() => {
     if (!user) return;
     (async () => {
       const { data: ses } = await supabase.from('sesiones').select('*').eq('id', id).single();
-      const { data: e } = await supabase.from('sesion_ejercicios').select('*, series_hechas(*)').eq('sesion_id', id).order('orden');
+      const { data: e } = await supabase.from('sesion_ejercicios').select('*, series_hechas(*), ejercicios(*)').eq('sesion_id', id).order('orden');
       setS(ses); setEjs(e || []);
       const m = {};
       (e || []).forEach((x) => {
@@ -64,9 +67,17 @@ export default function Sesion({ params }) {
         const mejor = Math.max(0, ...Array.from({ length: e.series }, (_, n) => series[`${e.id}-${n + 1}`]).filter(Boolean).map((x) => rm(x.kg, x.reps, x.rir) || 0));
         return (
           <section key={e.id} className="tarjeta">
-            <div>
-              <strong style={{ fontSize: 17 }}>{i + 1}. {e.nombre}</strong>
-              <div className="peq">{e.series} × {e.reps}{e.intensidad ? ` · ${e.intensidad}` : ''}{e.descanso ? ` · descanso ${e.descanso}` : ''}</div>
+            <div className="fila" style={{ alignItems: 'flex-start' }}>
+              {e.ejercicios && (
+                <button type="button" className="ej-mini" style={{ width: 96, flex: 'none' }} onClick={() => setFicha(e.ejercicios)} aria-label={`Ver ${e.nombre} en grande`}>
+                  <span style={{ width: 96, borderRadius: 10, overflow: 'hidden' }}><ImagenEjercicio ejercicio={e.ejercicios} alto={64} /></span>
+                </button>
+              )}
+              <div style={{ flex: 1 }}>
+                <strong style={{ fontSize: 17 }}>{i + 1}. {e.nombre}</strong>
+                <div className="peq">{e.series} × {e.reps}{e.intensidad ? ` · ${e.intensidad}` : ''}{e.descanso ? ` · descanso ${e.descanso}` : ''}</div>
+                {e.ejercicios && <button type="button" className="enlace peq" onClick={() => setFicha(e.ejercicios)}>Ver la técnica en grande</button>}
+              </div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '32px repeat(3,minmax(0,1fr)) 44px', gap: 6 }} className="peq">
               <span>Serie</span><span>Kg</span><span>Reps</span><span>RIR</span><span>Hecha</span>
@@ -100,6 +111,7 @@ export default function Sesion({ params }) {
         {s.rpe && s.duracion_min && <span className="peq">Carga de la sesión (sRPE): <b>{s.rpe * s.duracion_min} UA</b></span>}
       </section>
       <button className="btn" onClick={finalizar} disabled={guardando}>{s.completada ? 'Guardar cambios' : 'Finalizar y validar sesión'}</button>
+      <FichaEjercicio ejercicio={ficha} onCerrar={() => setFicha(null)} />
     </Pantalla>
   );
 }
