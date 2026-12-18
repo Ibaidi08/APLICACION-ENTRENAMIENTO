@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import Recomendaciones from '@/components/Recomendaciones';
+import Marca from '@/components/Marca';
 
 const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
 
@@ -23,9 +24,14 @@ export default function Entrenador() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from('profiles').select('*').eq('entrenador_id', user.id).order('nombre').then(({ data }) => { setClientes(data || []); if (data?.length) setCli(data[0]); });
+    supabase.from('profiles').select('*').eq('entrenador_id', user.id).neq('id', user.id).order('nombre').then(({ data }) => {
+      // El entrenador siempre aparece primero, para poder planificarse sus propias sesiones.
+      const yo = perfil ? [{ ...perfil, yo: true }] : [];
+      const lista = [...yo, ...(data || [])];
+      setClientes(lista); if (lista.length) setCli(lista[0]);
+    });
     cargarLib();
-  }, [user]);
+  }, [user, perfil]);
   const cargarLib = () => supabase.from('ejercicios').select('*').order('nombre').then(({ data }) => setLib(data || []));
 
   const cargarCliente = async (c) => {
@@ -73,16 +79,18 @@ export default function Entrenador() {
 
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100dvh' }}>
-      <aside style={{ flex: '1 1 240px', background: '#111', color: '#fff', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div className="fila entre"><strong style={{ fontFamily: 'Space Grotesk', fontSize: 20 }}>Vista entrenador</strong><Link href="/" style={{ color: '#5EEAD4', fontSize: 13 }}>Ver app</Link></div>
+      <aside style={{ flex: '1 1 240px', background: '#000', color: '#fff', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <Link href="/" style={{ display: 'block', marginBottom: 6 }}><Marca tam={19} logo tamLogo={42} /></Link>
+        <strong style={{ fontFamily: 'Space Grotesk', fontSize: 18 }}>Creador de rutinas</strong>
+        <Link href="/" style={{ color: '#5EEAD4', fontSize: 13 }}>← Volver a la app</Link>
         <span style={{ fontSize: 12, color: '#A3A3A3', fontWeight: 600, marginTop: 8 }}>CLIENTES</span>
-        {clientes.length === 0 && <span style={{ fontSize: 13, color: '#A3A3A3' }}>Aún no tienes clientes. Cada cliente te elige como entrenador en "Mis datos".</span>}
-        {clientes.map((c) => (
+        {clientes.map((c, i) => (
           <button key={c.id} onClick={() => setCli(c)} style={{ textAlign: 'left', padding: 12, borderRadius: 12, cursor: 'pointer', color: '#fff',
             background: cli?.id === c.id ? '#262626' : 'transparent', border: cli?.id === c.id ? '1px solid #2DD4BF' : '1px solid transparent' }}>
-            <strong>{c.nombre || 'Sin nombre'}</strong><div style={{ fontSize: 12, color: '#A3A3A3' }}>{c.objetivo || 'Sin objetivo'}</div>
+            <strong>{c.yo ? `Yo (${c.nombre || 'sin nombre'})` : c.nombre || 'Sin nombre'}</strong><div style={{ fontSize: 12, color: '#A3A3A3' }}>{c.yo ? 'Tus propias sesiones' : (c.objetivos?.length ? c.objetivos.join(', ') : c.objetivo) || 'Sin objetivo'}</div>
           </button>
         ))}
+        {clientes.length <= 1 && <span style={{ fontSize: 12, color: '#A3A3A3', marginTop: 8 }}>Todavía no tienes clientes. Cuando alguien se registre, te elige como entrenador en "Mis datos" y aparecerá aquí.</span>}
       </aside>
 
       <main style={{ flex: '999 1 640px', minWidth: 0 }} className="escritorio">
