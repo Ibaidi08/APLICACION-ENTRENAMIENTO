@@ -7,6 +7,8 @@ import { supabase, hoyISO } from '@/lib/supabase';
 import { COLOR_TIPO } from '@/lib/colores';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
 import FichaEjercicio from '@/components/FichaEjercicio';
+import { TiraBloques } from '@/components/Zonas';
+import { resumenBloques } from '@/lib/zonas';
 
 const may = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -102,6 +104,7 @@ export default function Calendario() {
               {s.completada && <span className="dia-hecha">✓ Hecha</span>}
             </div>
             {s.notas && <p className="peq" style={{ margin: 0 }}>{s.notas}</p>}
+            {s.bloques?.length > 0 && <><TiraBloques bloques={s.bloques} alto={44} /><span className="peq">{resumenBloques(s.bloques)}</span></>}
             {(ejs[s.id] || []).length > 0 && (
               <ol className="dia-ejs">
                 {ejs[s.id].map((e) => (

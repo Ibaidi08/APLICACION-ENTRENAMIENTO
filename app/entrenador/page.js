@@ -9,8 +9,11 @@ import { CampoFecha, CampoHora } from '@/components/CampoFecha';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
 import FichaEjercicio from '@/components/FichaEjercicio';
 import { TIPOS, TIPO, GRUPOS, enGrupo } from '@/lib/tiposEjercicio';
+import { PLANTILLAS, ZONAS_FC, DEPORTES, zonasDe, duracionBloques, minutosBloque } from '@/lib/zonas';
+import { TiraBloques, TablaZonas } from '@/components/Zonas';
 
-const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '' });
+const NUEVA = () => ({ fecha: hoyISO(), hora: '', tipo: 'fuerza', titulo: '', duracion_min: 60, notas: '', deporte: 'Correr', bloques: [] });
+const BLOQUE = () => ({ rep: 1, min: 10, zona: 2, rec_min: 0, rec_zona: 1, nota: '' });
 
 export default function Entrenador() {
   const { user, perfil, cargando } = useSesion();
@@ -63,16 +66,24 @@ export default function Entrenador() {
   const quitar = (i) => setFilas(filas.filter((_, j) => j !== i));
   const mover = (i, d) => { const n = [...filas]; const t = n[i + d]; if (!t) return; n[i + d] = n[i]; n[i] = t; setFilas(n); };
 
+  const cardio = ses.tipo === 'cardio';
+  const ponBloques = (b) => setSes((x) => ({ ...x, bloques: b, duracion_min: duracionBloques(b) || x.duracion_min }));
+  const editBloque = (i, k, v) => ponBloques(ses.bloques.map((b, j) => (j === i ? { ...b, [k]: k === 'nota' ? v : Number(v) } : b)));
+  const usarPlantilla = (pl) => setSes((x) => ({ ...x, titulo: x.titulo || pl.titulo, bloques: pl.bloques.map((b) => ({ ...b })), duracion_min: duracionBloques(pl.bloques) }));
+  const zonasCli = cli ? zonasDe(cli) : null;
+
   const asignar = async () => {
     if (!cli || !ses.titulo) return setMsg({ tipo: 'error', txt: 'Elige un cliente y pon un título a la sesión.' });
-    const { data, error } = await supabase.from('sesiones').insert({ ...ses, hora: ses.hora || null, usuario_id: cli.id, entrenador_id: user.id }).select().single();
+    const fila = { ...ses, hora: ses.hora || null, usuario_id: cli.id, entrenador_id: user.id };
+    if (cardio) { if (!ses.bloques.length) return setMsg({ tipo: 'error', txt: 'Añade al menos un bloque (o elige una plantilla).' }); } else { delete fila.bloques; delete fila.deporte; }
+    const { data, error } = await supabase.from('sesiones').insert(fila).select().single();
     if (error) return setMsg({ tipo: 'error', txt: error.message });
-    if (filas.length) {
+    if (!cardio && filas.length) {
       const { error: e2 } = await supabase.from('sesion_ejercicios').insert(filas.map((f, i) => ({ ...f, series: Number(f.series) || 1, sesion_id: data.id, orden: i })));
       if (e2) return setMsg({ tipo: 'error', txt: e2.message });
     }
     setMsg({ tipo: 'aviso', txt: `Sesión asignada a ${cli.yo ? 'ti' : cli.nombre} para el ${new Date(ses.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}. Ya está en el calendario.` });
-    setSes({ ...NUEVA(), fecha: ses.fecha, tipo: ses.tipo }); setFilas([]); cargarCliente(cli);
+    setSes({ ...NUEVA(), fecha: ses.fecha, tipo: ses.tipo, deporte: ses.deporte }); setFilas([]); cargarCliente(cli);
   };
   const crearEj = async (e) => {
     e.preventDefault();
@@ -124,9 +135,36 @@ export default function Entrenador() {
                 <CampoFecha etiqueta="Fecha" value={ses.fecha} onChange={(v) => setSes({ ...ses, fecha: v })} />
                 <CampoHora etiqueta="Hora" value={ses.hora} onChange={(v) => setSes({ ...ses, hora: v })} />
                 <label>Tipo<select value={ses.tipo} onChange={(e) => setSes({ ...ses, tipo: e.target.value })}><option value="fuerza">Fuerza</option><option value="cardio">Cardio</option><option value="movilidad">Movilidad</option></select></label>
+                {cardio && <label>Actividad<select value={ses.deporte} onChange={(e) => setSes({ ...ses, deporte: e.target.value })}>{DEPORTES.map((d) => <option key={d}>{d}</option>)}</select></label>}
                 <label>Duración (min)<input type="number" value={ses.duracion_min} onChange={(e) => setSes({ ...ses, duracion_min: Number(e.target.value) })} /></label>
               </div>
               <label>Notas para el cliente<textarea rows={2} value={ses.notas} onChange={(e) => setSes({ ...ses, notas: e.target.value })} /></label>
+              {cardio ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <span className="peq" style={{ fontWeight: 600 }}>Plantillas rápidas</span>
+                  <div className="chips">{PLANTILLAS.map((pl) => <button type="button" key={pl.nombre} className="chip" onClick={() => usarPlantilla(pl)}>{pl.nombre}</button>)}</div>
+                  {ses.bloques.length > 0 && <TiraBloques bloques={ses.bloques} />}
+                  {ses.bloques.map((b, i) => {
+                    const z = zonasCli?.[b.zona - 1];
+                    return (
+                      <div key={i} className="bloque" style={{ '--zc': ZONAS_FC[b.zona - 1].color }}>
+                        <label>Repeticiones<input inputMode="numeric" value={b.rep} onChange={(e) => editBloque(i, 'rep', e.target.value)} /></label>
+                        <label>Minutos<input inputMode="decimal" value={b.min} onChange={(e) => editBloque(i, 'min', e.target.value)} /></label>
+                        <label>Zona<select value={b.zona} onChange={(e) => editBloque(i, 'zona', e.target.value)}>{ZONAS_FC.map((x) => <option key={x.z} value={x.z}>Z{x.z}</option>)}</select></label>
+                        <label>Recuperación (min)<input inputMode="decimal" disabled={Number(b.rep) < 2} value={Number(b.rep) < 2 ? '' : b.rec_min} onChange={(e) => editBloque(i, 'rec_min', e.target.value)} /></label>
+                        <label>Zona recup.<select disabled={Number(b.rep) < 2} value={b.rec_zona} onChange={(e) => editBloque(i, 'rec_zona', e.target.value)}>{ZONAS_FC.slice(0, 3).map((x) => <option key={x.z} value={x.z}>Z{x.z}</option>)}</select></label>
+                        <span className="fila quitar" style={{ gap: 4 }}>
+                          <button type="button" className="chip" aria-label="Quitar bloque" onClick={() => ponBloques(ses.bloques.filter((_, j) => j !== i))}>✕</button>
+                        </span>
+                        <input className="nota" placeholder="Nota (opcional): calentamiento, cuesta, ritmo 5:00…" value={b.nota} onChange={(e) => editBloque(i, 'nota', e.target.value)} />
+                        <span className="peq nota">{ZONAS_FC[b.zona - 1].nombre} · {minutosBloque(b)}′ en total{z ? ` · Z${b.zona} para ${cli.yo ? 'ti' : cli.nombre}: ${z.min}–${z.max} ppm` : ''}</span>
+                      </div>
+                    );
+                  })}
+                  <button type="button" className="btn sec" onClick={() => ponBloques([...ses.bloques, BLOQUE()])}>+ Añadir bloque</button>
+                  {!zonasCli && <span className="peq">{cli.yo ? 'Tú no tienes' : `${cli.nombre} no tiene`} fecha de nacimiento ni FC máxima: la sesión se verá por zonas pero sin pulsaciones.</span>}
+                </div>
+              ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ minWidth: 620 }}>
                   <thead><tr><th style={{ width: '32%' }}>Ejercicio</th><th>Series</th><th>Reps</th><th>Intensidad</th><th>Descanso</th><th></th></tr></thead>
@@ -148,10 +186,18 @@ export default function Entrenador() {
                   </tbody>
                 </table>
               </div>
+              )}
               {msg && <div className={msg.tipo}>{msg.txt}</div>}
               <button className="btn" onClick={asignar}>Asignar a {cli.nombre || 'cliente'}</button>
             </section>
 
+            {cardio ? (
+            <section className="tarjeta" style={{ flex: '1 1 280px' }}>
+              <h2>Zonas de {cli.yo ? 'tu perfil' : cli.nombre}</h2>
+              {zonasCli ? <TablaZonas zonas={zonasCli} /> : <span className="peq">Sin datos de pulso todavía.</span>}
+              <span className="peq">Se calculan con la fecha de nacimiento y las pulsaciones de su perfil (Mis datos).</span>
+            </section>
+            ) : (
             <section className="tarjeta" style={{ flex: '1 1 280px' }}>
               <h2>Biblioteca de ejercicios</h2>
               <label>Buscar<input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="glúteo, press…" /></label>
@@ -186,6 +232,7 @@ export default function Entrenador() {
                 <button className="btn sec">Guardar en la biblioteca</button>
               </form>
             </section>
+            )}
           </div>
 
           <section className="tarjeta">

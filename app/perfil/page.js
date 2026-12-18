@@ -4,6 +4,8 @@ import Pantalla from '@/components/Pantalla';
 import { useSesion } from '@/components/useSesion';
 import { supabase } from '@/lib/supabase';
 import { OBJETIVOS, imc } from '@/lib/datos';
+import { datosPulso, zonasDe } from '@/lib/zonas';
+import { TablaZonas } from '@/components/Zonas';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const ANIO = new Date().getFullYear();
@@ -22,6 +24,7 @@ export default function Perfil() {
       dia: d ? String(Number(d)) : '', mes: m ? String(Number(m)) : '', anio: a || '',
       objetivos: perfil.objetivos?.length ? perfil.objetivos : perfil.objetivo ? [perfil.objetivo] : [],
       rol: perfil.rol, entrenador_id: perfil.entrenador_id || '',
+      fc_reposo: perfil.fc_reposo ?? '', fc_max: perfil.fc_max ?? '',
     });
     supabase.from('profiles').select('id, nombre').eq('rol', 'entrenador').then(({ data }) => setEntrenadores(data || []));
   }, [perfil]);
@@ -43,6 +46,7 @@ export default function Perfil() {
       nombre: f.nombre, peso_kg: num(f.peso_kg), altura_cm: num(f.altura_cm), cintura_cm: num(f.cintura_cm),
       fecha_nacimiento: fecha, objetivos: f.objetivos, objetivo: f.objetivos.join(', ') || null,
       rol: f.rol, entrenador_id: f.entrenador_id || null,
+      fc_reposo: num(f.fc_reposo), fc_max: num(f.fc_max),
     }).eq('id', user.id);
     if (e2) return alert('No se pudo guardar: ' + e2.message);
     setOk(true); recargar();
@@ -51,6 +55,9 @@ export default function Perfil() {
     <label>{t}<input inputMode={decimal ? 'decimal' : undefined} value={f[k]} onChange={(e) => cambia(k, e.target.value)} /></label>
   );
   const valorImc = imc(num(f.peso_kg), num(f.altura_cm));
+  const pulsoPerfil = { fecha_nacimiento: fecha, fc_reposo: num(f.fc_reposo), fc_max: num(f.fc_max) };
+  const pulso = datosPulso(pulsoPerfil);
+  const zonasForm = zonasDe(pulsoPerfil);
 
   return (
     <Pantalla titulo="Mis datos" volver="/" perfil={perfil}>
@@ -85,6 +92,18 @@ export default function Perfil() {
             <button type="button" key={o} className={`chip ${f.objetivos.includes(o) ? 'on' : ''}`} aria-pressed={f.objetivos.includes(o)} onClick={() => toggleObj(o)}>{o}</button>
           ))}
         </div>
+
+        <span className="peq" style={{ fontWeight: 600 }}>Pulso para el cardio</span>
+        <div className="rejilla">
+          {campo('fc_reposo', 'FC en reposo (ppm)')}
+          <label>FC máxima (ppm)<input inputMode="decimal" value={f.fc_max} placeholder={pulso.estimada ? `${pulso.estimada} (estimada)` : ''} onChange={(e) => cambia('fc_max', e.target.value)} /></label>
+        </div>
+        <span className="peq">
+          FC en reposo: mídela por la mañana al despertar, tumbado, durante 1 minuto (o mira la media del reloj).
+          FC máxima: si no la has medido en una prueba, la estimamos con tu edad (208 − 0,7 × edad{pulso.edad ? ` = ${pulso.estimada}` : ''}).
+          {pulso.reposo ? ' Con la FC en reposo las zonas se calculan con Karvonen, que es más preciso.' : ''}
+        </span>
+        {zonasForm && <TablaZonas zonas={zonasForm} compacta />}
 
         <label>Mi entrenador<select value={f.entrenador_id} onChange={(e) => cambia('entrenador_id', e.target.value)}>
           <option value="">Sin entrenador</option>{entrenadores.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>

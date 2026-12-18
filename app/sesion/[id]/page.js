@@ -5,6 +5,8 @@ import { useSesion } from '@/components/useSesion';
 import { supabase } from '@/lib/supabase';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
 import FichaEjercicio from '@/components/FichaEjercicio';
+import { TiraBloques } from '@/components/Zonas';
+import { zonasDe, ZONAS_FC, minutosPorZona, minutosBloque, textoBloque, ritmo, DEPORTES } from '@/lib/zonas';
 
 // 1RM estimado (Epley con RIR): kg × (1 + (reps + rir) / 30)
 const rm = (kg, reps, rir) => (kg && reps ? Math.round(kg * (1 + (Number(reps) + Number(rir || 0)) / 30)) : null);
@@ -45,7 +47,12 @@ export default function Sesion({ params }) {
   };
   const finalizar = async () => {
     setGuardando(true);
-    await supabase.from('sesiones').update({ completada: true, rpe: s.rpe }).eq('id', id);
+    const n = (x) => (x === '' || x == null ? null : Number(String(x).replace(',', '.')));
+    const extra = s.tipo === 'cardio' ? {
+      duracion_min: n(s.duracion_min), distancia_km: n(s.distancia_km), fc_media: n(s.fc_media), deporte: s.deporte || null,
+      min_zonas: (s.min_zonas || []).some((x) => n(x)) ? s.min_zonas.map((x) => n(x) || 0) : null,
+    } : {};
+    await supabase.from('sesiones').update({ completada: true, rpe: s.rpe, ...extra }).eq('id', id);
     location.href = '/';
   };
 
@@ -55,13 +62,61 @@ export default function Sesion({ params }) {
 
   return (
     <Pantalla titulo={s.titulo} subtitulo={`${s.tipo.toUpperCase()} · ${new Date(s.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`} volver="/entrenar" perfil={perfil}>
-      <div className="fila">
+      {total > 0 && <div className="fila">
         <div style={{ flex: 1, height: 8, borderRadius: 4, background: 'var(--linea)' }}>
           <div style={{ width: `${total ? (hechas / total) * 100 : 0}%`, height: '100%', borderRadius: 4, background: 'var(--turq)' }} />
         </div>
         <span className="peq" style={{ fontWeight: 600 }}>{hechas}/{total} series</span>
-      </div>
+      </div>}
       {s.notas && <div className="aviso">{s.notas}</div>}
+
+      {s.tipo === 'cardio' && (() => {
+        const zonas = zonasDe(perfil);
+        const plan = minutosPorZona(s.bloques || []);
+        const mz = s.min_zonas || ['', '', '', '', ''];
+        const num = (x) => Number(String(x ?? '').replace(',', '.')) || 0;
+        const fcZona = zonas && s.fc_media ? zonas.find((x) => num(s.fc_media) >= x.min && num(s.fc_media) <= x.max) : null;
+        return (
+          <>
+            {(s.bloques || []).length > 0 && (
+              <section className="tarjeta">
+                <h2>Plan de la sesión</h2>
+                <TiraBloques bloques={s.bloques} />
+                {s.bloques.map((b, i) => {
+                  const z = zonas?.[b.zona - 1]; const zr = zonas?.[(b.rec_zona || 1) - 1];
+                  return (
+                    <div key={i} className="zona" style={{ '--zc': ZONAS_FC[b.zona - 1].color }}>
+                      <span className="zona-z">Z{b.zona}</span>
+                      <span className="zona-txt"><strong>{textoBloque(b)}</strong>
+                        <span className="peq">{z ? `${z.min}–${z.max} ppm` : ZONAS_FC[b.zona - 1].habla}{Number(b.rep) > 1 && Number(b.rec_min) && zr ? ` · recuperación ${zr.min}–${zr.max} ppm` : ''}</span></span>
+                      <span className="zona-ppm"><b>{minutosBloque(b)}′</b></span>
+                    </div>
+                  );
+                })}
+                {!zonas && <span className="peq">Pon tu fecha de nacimiento o tu FC máxima en Mis datos para ver las pulsaciones de cada zona.</span>}
+              </section>
+            )}
+            <section className="tarjeta">
+              <h2>Cómo ha ido</h2>
+              <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))' }}>
+                <label>Actividad<select value={s.deporte || 'Correr'} onChange={(e) => setS({ ...s, deporte: e.target.value })}>{DEPORTES.map((d) => <option key={d}>{d}</option>)}</select></label>
+                <label>Duración (min)<input inputMode="decimal" value={s.duracion_min ?? ''} onChange={(e) => setS({ ...s, duracion_min: e.target.value })} /></label>
+                <label>Distancia (km)<input inputMode="decimal" value={s.distancia_km ?? ''} onChange={(e) => setS({ ...s, distancia_km: e.target.value })} /></label>
+                <label>FC media (ppm)<input inputMode="decimal" value={s.fc_media ?? ''} onChange={(e) => setS({ ...s, fc_media: e.target.value })} /></label>
+              </div>
+              {ritmo(num(s.duracion_min), num(s.distancia_km)) && <span className="peq">Ritmo medio: <b>{ritmo(num(s.duracion_min), num(s.distancia_km))}</b></span>}
+              {fcZona && <span className="peq">Tu FC media cae en <b>Z{fcZona.z} · {fcZona.nombre}</b></span>}
+              <span className="peq" style={{ fontWeight: 600 }}>Minutos en cada zona (los da el reloj; en gris lo planificado)</span>
+              <div className="rejilla" style={{ gridTemplateColumns: 'repeat(5,minmax(0,1fr))' }}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <label key={i} style={{ borderTop: `4px solid ${ZONAS_FC[i].color}`, paddingTop: 4 }}>Z{i + 1}
+                    <input inputMode="decimal" placeholder={plan[i] ? String(plan[i]) : ''} value={mz[i] ?? ''} onChange={(e) => setS({ ...s, min_zonas: [0, 1, 2, 3, 4].map((j) => (j === i ? e.target.value : mz[j] ?? '')) })} /></label>
+                ))}
+              </div>
+            </section>
+          </>
+        );
+      })()}
 
       {ejs.map((e, i) => {
         const mejor = Math.max(0, ...Array.from({ length: e.series }, (_, n) => series[`${e.id}-${n + 1}`]).filter(Boolean).map((x) => rm(x.kg, x.reps, x.rir) || 0));

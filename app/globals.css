@@ -66,7 +66,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
   .cab{padding:28px 40px 12px;max-width:1280px}
   h1{font-size:30px}
   .contenido{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px 20px;padding:8px 40px 48px;max-width:1280px}
-  .contenido>h2,.contenido>.hero,.contenido>.rejilla,.contenido>.aviso,.contenido>.error,.contenido>.btn,.contenido>.fila,.contenido>p,.contenido>span{grid-column:1/-1}
+  .contenido>h2,.contenido>.hero,.contenido>.rejilla,.contenido>.aviso,.contenido>.error,.contenido>.btn,.contenido>.fila,.contenido>p,.contenido>span,.contenido>.cols{grid-column:1/-1}
   .contenido>.btn{max-width:420px}
 }
 
@@ -160,3 +160,25 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .ej-modo{display:inline-flex;align-self:flex-start;background:#E4EBEA;border-radius:999px;padding:3px;gap:2px}
 .ej-modo button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font:600 13px Inter,sans-serif;color:var(--texto2);cursor:pointer}
 .ej-modo button.activo{background:#111;color:#fff}
+
+/* Cardio por zonas */
+.zonas{display:flex;flex-direction:column;gap:6px}
+.zona{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 12px;border-left:6px solid var(--zc)}
+.zona-z{font:700 18px 'Space Grotesk',sans-serif;width:30px;color:#111}
+.zona-txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.zona-ppm{white-space:nowrap;font-size:13px;color:var(--texto2)}
+.zona-ppm b{font:700 17px 'Space Grotesk',sans-serif;color:#111}
+.zonas.compacta .zona{padding:7px 10px}
+.tira{display:flex;align-items:flex-end;gap:2px;background:#fff;border-radius:12px;padding:8px}
+.tira span{display:block;min-width:3px;border-radius:3px 3px 0 0}
+.reparto{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;background:#fff}
+.reparto span{display:block;min-width:4px}
+.bloque{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px;align-items:end;background:#fff;border-radius:12px;padding:10px;border-left:6px solid var(--zc)}
+.bloque label{font-size:12px}
+.bloque input,.bloque select{min-width:0;width:100%}
+.bloque .nota{grid-column:1/-1}
+@media (max-width:600px){.bloque{grid-template-columns:repeat(3,minmax(0,1fr))}.bloque>.quitar{grid-column:auto}}
+.pulso-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pulso-hero div{background:#1a1a1a;border-radius:12px;padding:10px 12px}
+.pulso-hero b{display:block;font:700 26px 'Space Grotesk',sans-serif;color:#fff}
+.pulso-hero span{font-size:12px;color:#9CA3AF}
