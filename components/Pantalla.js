@@ -44,7 +44,7 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
       </header>
       <main className="contenido">{children}</main>
       <nav className="barra">
-        <span className="marca-app solo-esc"><Marca tam={22} logo tamLogo={48} /></span>
+        <span className="marca-app solo-esc"><Marca tam={19} logo tamLogo={42} /></span>
         {tabs.map(([href, txt, ic]) => (
           <Link key={href} href={href} className={ruta === href ? 'activo' : ''}>
             <Icono d={ic} />{txt}
@@ -59,7 +59,7 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
       {menu && (
         <div className="velo" onClick={() => setMenu(false)}>
           <div className="panel" onClick={(e) => e.stopPropagation()}>
-            <div className="fila entre"><Marca tam={20} claro={false} logo tamLogo={44} />
+            <div className="fila entre"><Marca tam={19} claro={false} logo tamLogo={42} />
               <button className="icono-btn" aria-label="Cerrar menú" onClick={() => setMenu(false)}>✕</button></div>
             <Link href="/calendario">Calendario</Link>
             <Link href="/entrenar">Fuerza, cardio y movilidad</Link>
