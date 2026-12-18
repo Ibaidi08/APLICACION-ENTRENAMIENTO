@@ -61,10 +61,18 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
   .barra a{flex-direction:row;gap:12px;font-size:15px;padding:12px 14px;border-radius:12px;min-width:0}
   .barra a.activo{background:#262626}
   .barra .solo-esc{display:flex !important}
-  .marca-app{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:#fff;padding:4px 14px 20px}
+  .marca-app{display:block;padding:4px 6px 22px}
+  .barra{background:#000}
   .cab{padding:28px 40px 12px;max-width:1280px}
   h1{font-size:30px}
   .contenido{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px 20px;padding:8px 40px 48px;max-width:1280px}
   .contenido>h2,.contenido>.hero,.contenido>.rejilla,.contenido>.aviso,.contenido>.error,.contenido>.btn,.contenido>.fila,.contenido>p,.contenido>span{grid-column:1/-1}
   .contenido>.btn{max-width:420px}
+}
+
+.login-hero{background:#000;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 18px}
+.login-logo{width:180px;height:180px;border-radius:28px;display:block}
+@media (min-width: 900px){
+  .login-pagina{max-width:460px !important;margin:0 auto !important;padding-left:24px !important}
+  .login-logo{width:220px;height:220px}
 }

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import Marca from '@/components/Marca';
 
 export default function Login() {
   const [modo, setModo] = useState('entrar');
@@ -20,9 +21,10 @@ export default function Login() {
   };
 
   return (
-    <div className="app" style={{ justifyContent: 'center', padding: 24, gap: 20 }}>
-      <div className="hero" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <h1 style={{ fontSize: 30 }}>Entreno</h1>
+    <div className="app login-pagina" style={{ justifyContent: 'center', padding: 24, gap: 20 }}>
+      <div className="hero login-hero">
+        <img src="/logo-atlas.png" alt="Atlas sosteniendo el mundo con un pulso" className="login-logo" />
+        <Marca tam={34} />
         <span className="sub">Tu fuerza, cardio, movilidad y wellness en un solo sitio.</span>
       </div>
       <form className="tarjeta" onSubmit={enviar}>

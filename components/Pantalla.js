@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import Marca from '@/components/Marca';
 
 const I = {
   inicio: <path d="M3 11l9-7 9 7v9H3z" />,
@@ -43,7 +44,7 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
       </header>
       <main className="contenido">{children}</main>
       <nav className="barra">
-        <span className="marca-app solo-esc">Entreno</span>
+        <span className="marca-app solo-esc"><Marca tam={22} logo tamLogo={48} /></span>
         {tabs.map(([href, txt, ic]) => (
           <Link key={href} href={href} className={ruta === href ? 'activo' : ''}>
             <Icono d={ic} />{txt}
@@ -58,7 +59,7 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
       {menu && (
         <div className="velo" onClick={() => setMenu(false)}>
           <div className="panel" onClick={(e) => e.stopPropagation()}>
-            <div className="fila entre"><strong style={{ fontSize: 20 }}>Menú</strong>
+            <div className="fila entre"><Marca tam={20} claro={false} logo tamLogo={44} />
               <button className="icono-btn" aria-label="Cerrar menú" onClick={() => setMenu(false)}>✕</button></div>
             <Link href="/calendario">Calendario</Link>
             <Link href="/entrenar">Fuerza, cardio y movilidad</Link>
