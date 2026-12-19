@@ -211,4 +211,11 @@ html.sin-bienvenida .bienvenida{display:none}
 .bv-pulso{width:200px;height:34px;stroke-dasharray:420;stroke-dashoffset:420;animation:bvPulso 1.3s .7s ease forwards;filter:drop-shadow(0 0 6px rgba(45,212,191,.7))}
 @keyframes bvEntra{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes bvPulso{to{stroke-dashoffset:0}}
-@media (min-width:900px){.bv-atlas{width:min(34vw,420px)}.bv-texto{margin-top:-48px}}
+/* Bienvenida: que el texto quepa siempre en pantallas bajas */
+.bv-atlas{max-height:60vh;width:auto;max-width:min(80vw,360px);object-fit:contain}
+@media (min-width:900px){
+  .bienvenida{flex-direction:row;gap:56px}
+  .bv-atlas{max-height:min(82vh,720px);max-width:42vw;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+  .bv-texto{margin-top:0;align-items:flex-start;text-align:left;zoom:1.45}
+  .bv-texto .login-frase{font-size:26px}
+}
