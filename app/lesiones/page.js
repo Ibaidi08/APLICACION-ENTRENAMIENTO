@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Pantalla from '@/components/Pantalla';
+import NavDatos from '@/components/NavDatos';
 import { useSesion } from '@/components/useSesion';
 import { supabase, RESTRICCIONES } from '@/lib/supabase';
 import { ZONAS, FASES } from '@/lib/datos';
@@ -37,6 +38,7 @@ export default function Lesiones() {
 
   return (
     <Pantalla titulo="Mis lesiones" subtitulo="Copia lo que pone tu informe" perfil={perfil}>
+      <NavDatos />
       {lista.map((l) => (
         <section key={l.id} className="tarjeta">
           <div className="fila entre"><strong>{l.zona}</strong><span className="peq">{l.fase} · dolor {l.dolor}/10</span></div>

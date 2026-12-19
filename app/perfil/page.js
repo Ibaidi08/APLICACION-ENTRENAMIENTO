@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Pantalla from '@/components/Pantalla';
+import NavDatos from '@/components/NavDatos';
 import { useSesion } from '@/components/useSesion';
 import { supabase } from '@/lib/supabase';
 import { OBJETIVOS, imc } from '@/lib/datos';
@@ -61,6 +62,7 @@ export default function Perfil() {
 
   return (
     <Pantalla titulo="Mis datos" volver="/" perfil={perfil}>
+      <NavDatos />
       <form className="tarjeta" onSubmit={guardar}>
         {campo('nombre', 'Nombre')}
         <div className="rejilla">

@@ -224,3 +224,5 @@ html.sin-bienvenida .bienvenida{display:none}
 .antro-datos{display:flex;flex-direction:column;gap:10px}
 .antro-datos>div{display:flex;flex-direction:column;gap:1px;border-bottom:1px solid #262626;padding-bottom:8px}
 @media (max-width:600px){.antro-res{grid-template-columns:1fr}}
+.pestanas a{padding:9px 18px;border-radius:999px;font:600 14px Inter,sans-serif;color:var(--texto2);text-decoration:none;white-space:nowrap}
+.pestanas a.activo{background:#111;color:#fff}
