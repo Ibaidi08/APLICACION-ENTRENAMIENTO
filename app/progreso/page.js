@@ -6,7 +6,7 @@ import PanelProgreso from '@/components/PanelProgreso';
 export default function Progreso() {
   const { perfil } = useSesion();
   return (
-    <Pantalla titulo="Progreso" subtitulo="Tu evolución" perfil={perfil}>
+    <Pantalla titulo="Progreso" subtitulo="Tu evolución" volver="/" perfil={perfil}>
       {perfil && <PanelProgreso usuario={perfil} />}
     </Pantalla>
   );

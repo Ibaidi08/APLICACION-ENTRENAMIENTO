@@ -53,7 +53,6 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
             <Icono d={ic} />{txt}
           </Link>
         ))}
-        <Link href="/progreso" className={`solo-esc ${ruta === '/progreso' ? 'activo' : ''}`}><Icono d={<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6" />} />Progreso</Link>
         <Link href="/cardio" className={`solo-esc ${ruta === '/cardio' ? 'activo' : ''}`}><Icono d={<path d="M3 12h4l2-5 4 10 2-5h6" />} />Cardio</Link>
         <Link href="/ejercicios" className={`solo-esc ${ruta === '/ejercicios' ? 'activo' : ''}`}><Icono d={<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>} />Ejercicios</Link>
         <Link href="/perfil" className={`solo-esc ${DATOS.includes(ruta) ? 'activo' : ''}`}><Icono d={<><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>} />Mis datos</Link>
@@ -68,7 +67,6 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
               <button className="icono-btn" aria-label="Cerrar menú" onClick={() => setMenu(false)}>✕</button></div>
             <Link href="/calendario">Calendario</Link>
             <Link href="/entrenar">Fuerza, cardio y movilidad</Link>
-            <Link href="/progreso">Progreso y gráficas</Link>
             <Link href="/cardio">Cardio por zonas</Link>
             <Link href="/wellness">Wellness diario</Link>
             <Link href="/ejercicios">Biblioteca de ejercicios</Link>

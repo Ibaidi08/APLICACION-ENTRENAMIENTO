@@ -6,6 +6,7 @@ import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { imc } from '@/lib/datos';
 import Recomendaciones from '@/components/Recomendaciones';
+import HeroProgreso from '@/components/HeroProgreso';
 
 function lunes(d = new Date()) {
   const x = new Date(d); const dia = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dia);
@@ -28,26 +29,12 @@ export default function Inicio() {
   }, [user]);
 
   if (cargando) return null;
-  const hechas = semana.filter((s) => s.completada).length;
-  const pct = semana.length ? Math.round((hechas / semana.length) * 100) : 0;
   const hoy = semana.filter((s) => s.fecha === hoyISO());
-  const C = 2 * Math.PI * 42;
   const fecha = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
     <Pantalla titulo={`Hola, ${perfil?.nombre || ''}`} subtitulo={fecha} perfil={perfil}>
-      <section className="hero fila" style={{ gap: 16 }}>
-        <svg width="92" height="92" viewBox="0 0 100 100" role="img" aria-label={`Cumplimiento semanal ${pct} por ciento`}>
-          <circle cx="50" cy="50" r="42" fill="none" stroke="#262626" strokeWidth="10" />
-          <circle cx="50" cy="50" r="42" fill="none" stroke="#2DD4BF" strokeWidth="10" strokeLinecap="round"
-            strokeDasharray={`${(C * pct) / 100} ${C}`} transform="rotate(-90 50 50)" />
-          <text x="50" y="57" textAnchor="middle" fontSize="22" fontWeight="700" fill="#fff">{pct}%</text>
-        </svg>
-        <div>
-          <div className="sub">Cumplimiento semanal</div>
-          <div style={{ fontFamily: 'Space Grotesk', fontSize: 20, fontWeight: 600 }}>{hechas} de {semana.length} sesiones</div>
-        </div>
-      </section>
+      <HeroProgreso usuario={perfil} semana={semana} />
 
       <section className="rejilla">
         <div className="dato"><span className="peq">Peso</span><b>{perfil?.peso_kg ? `${perfil.peso_kg} kg` : '—'}</b></div>
