@@ -219,3 +219,8 @@ html.sin-bienvenida .bienvenida{display:none}
   .bv-texto{margin-top:0;align-items:flex-start;text-align:left;zoom:1.45}
   .bv-texto .login-frase{font-size:26px}
 }
+/* Antropometría */
+.antro-res{display:grid;grid-template-columns:minmax(160px,220px) 1fr;gap:16px;align-items:center}
+.antro-datos{display:flex;flex-direction:column;gap:10px}
+.antro-datos>div{display:flex;flex-direction:column;gap:1px;border-bottom:1px solid #262626;padding-bottom:8px}
+@media (max-width:600px){.antro-res{grid-template-columns:1fr}}

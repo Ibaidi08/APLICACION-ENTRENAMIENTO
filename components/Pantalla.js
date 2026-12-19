@@ -51,6 +51,7 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
           </Link>
         ))}
         <Link href="/cardio" className={`solo-esc ${ruta === '/cardio' ? 'activo' : ''}`}><Icono d={<path d="M3 12h4l2-5 4 10 2-5h6" />} />Cardio</Link>
+        <Link href="/antropometria" className={`solo-esc ${ruta === '/antropometria' ? 'activo' : ''}`}><Icono d={<><circle cx="12" cy="4.5" r="2.2" /><path d="M8 9h8l-1 6h-2l-.5 6h-1L11 15H9z" /></>} />Mi cuerpo</Link>
         <Link href="/tests" className={`solo-esc ${ruta === '/tests' ? 'activo' : ''}`}><Icono d={<><path d="M9 4h6v3H9z" /><path d="M7 5H5v16h14V5h-2" /><path d="M8 13l3 3 5-6" /></>} />Mis tests</Link>
         <Link href="/ejercicios" className={`solo-esc ${ruta === '/ejercicios' ? 'activo' : ''}`}><Icono d={<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>} />Ejercicios</Link>
         <Link href="/lesiones" className={`solo-esc ${ruta === '/lesiones' ? 'activo' : ''}`}><Icono d={<path d="M12 5v14M5 12h14" />} />Mis lesiones</Link>
@@ -68,6 +69,7 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
             <Link href="/entrenar">Fuerza, cardio y movilidad</Link>
             <Link href="/cardio">Cardio por zonas</Link>
             <Link href="/tests">Mis tests</Link>
+            <Link href="/antropometria">Mi cuerpo (antropometría)</Link>
             <Link href="/wellness">Wellness diario</Link>
             <Link href="/ejercicios">Biblioteca de ejercicios</Link>
             <Link href="/lesiones">Mis lesiones</Link>
