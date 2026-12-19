@@ -7,6 +7,7 @@ import Recomendaciones from '@/components/Recomendaciones';
 import AnalisisLesion from '@/components/AnalisisLesion';
 import PanelTests from '@/components/PanelTests';
 import PanelAntropometria from '@/components/PanelAntropometria';
+import PanelProgreso from '@/components/PanelProgreso';
 import Marca from '@/components/Marca';
 import { CampoFecha, CampoHora } from '@/components/CampoFecha';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
@@ -122,12 +123,13 @@ export default function Entrenador() {
         {cli && <>
           <div>
             <span className="peq" style={{ color: 'var(--turq-txt)', fontWeight: 600 }}>{(cli.nombre || '').toUpperCase()}{cli.objetivo ? ` · ${cli.objetivo.toUpperCase()}` : ''}</span>
-            <h1 style={{ fontSize: 28 }}>{{ tests: 'Tests de valoración', antropo: 'Antropometría' }[pestana] || 'Nueva sesión'}</h1>
+            <h1 style={{ fontSize: 28 }}>{{ tests: 'Tests de valoración', antropo: 'Antropometría', progreso: 'Progreso' }[pestana] || 'Nueva sesión'}</h1>
           </div>
           <div className="pestanas" role="tablist">
             <button type="button" role="tab" aria-selected={pestana === 'sesiones'} className={pestana === 'sesiones' ? 'activo' : ''} onClick={() => setPestana('sesiones')}>Sesiones</button>
             <button type="button" role="tab" aria-selected={pestana === 'tests'} className={pestana === 'tests' ? 'activo' : ''} onClick={() => setPestana('tests')}>Tests de valoración</button>
             <button type="button" role="tab" aria-selected={pestana === 'antropo'} className={pestana === 'antropo' ? 'activo' : ''} onClick={() => setPestana('antropo')}>Antropometría</button>
+            <button type="button" role="tab" aria-selected={pestana === 'progreso'} className={pestana === 'progreso' ? 'activo' : ''} onClick={() => setPestana('progreso')}>Progreso</button>
           </div>
           <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))' }}>
             <div className="dato"><span className="peq">Wellness medio (7 días)</span><b>{wMedia} / 25</b></div>
@@ -144,6 +146,7 @@ export default function Entrenador() {
           ))}
 
           {pestana === 'antropo' && <PanelAntropometria usuario={cli} />}
+          {pestana === 'progreso' && <PanelProgreso key={cli.id} usuario={cli} />}
           {pestana === 'tests' && <PanelTests usuario={cli} testInicial={testSel} onPerfil={async () => { const { data } = await supabase.from('profiles').select('*').eq('id', cli.id).single(); if (data) { const n = { ...data, yo: cli.yo }; setCli(n); setClientes((cs) => cs.map((c) => (c.id === n.id ? n : c))); } }} />}
 
           {pestana === 'sesiones' && <>

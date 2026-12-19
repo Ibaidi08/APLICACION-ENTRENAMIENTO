@@ -66,7 +66,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
   .cab{padding:28px 40px 12px;max-width:1280px}
   h1{font-size:30px}
   .contenido{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px 20px;padding:8px 40px 48px;max-width:1280px}
-  .contenido>h2,.contenido>.hero,.contenido>.rejilla,.contenido>.aviso,.contenido>.error,.contenido>.btn,.contenido>.fila,.contenido>p,.contenido>span,.contenido>.cols{grid-column:1/-1}
+  .contenido>h2,.contenido>.hero,.contenido>.rejilla,.contenido>.aviso,.contenido>.error,.contenido>.btn,.contenido>.fila,.contenido>p,.contenido>span,.contenido>.cols,.contenido>.graf-rejilla{grid-column:1/-1}
   .contenido>.btn{max-width:420px}
 }
 
@@ -226,3 +226,11 @@ html.sin-bienvenida .bienvenida{display:none}
 @media (max-width:600px){.antro-res{grid-template-columns:1fr}}
 .pestanas a{padding:9px 18px;border-radius:999px;font:600 14px Inter,sans-serif;color:var(--texto2);text-decoration:none;white-space:nowrap}
 .pestanas a.activo{background:#111;color:#fff}
+/* Gráficas */
+.graf svg{display:block;overflow:visible}
+.graf-vacio{display:flex;align-items:center;justify-content:center;min-height:140px;border:1px dashed var(--borde);border-radius:12px;color:var(--texto2);font-size:13px;text-align:center;padding:12px}
+.graf-tip{position:absolute;top:0;transform:translateX(-50%);background:#111;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;display:flex;flex-direction:column;gap:2px;pointer-events:none;white-space:nowrap;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.graf-tip b{font-size:14px}
+.graf-tip i,.graf-leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.graf-leyenda{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--texto2);margin-bottom:4px}
+.graf-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;align-items:start}
