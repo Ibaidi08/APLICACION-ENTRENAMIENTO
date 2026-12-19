@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Marca from '@/components/Marca';
 
-// Pantalla de bienvenida en el móvil: se ve una vez cada vez que se abre la app.
+// Pantalla de bienvenida (móvil y ordenador): se ve una vez cada vez que se abre la app.
 export default function Bienvenida() {
   const ruta = usePathname();
   const [fase, setFase] = useState('ver'); // ver → saliendo → fuera

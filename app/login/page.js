@@ -17,6 +17,7 @@ export default function Login() {
     setCargando(false);
     if (r.error) return setMsg({ tipo: 'error', txt: r.error.message });
     if (modo === 'registro' && !r.data.session) return setMsg({ tipo: 'aviso', txt: 'Te hemos enviado un correo para confirmar la cuenta.' });
+    try { sessionStorage.removeItem('bienvenida'); } catch {}
     location.href = '/';
   };
 
