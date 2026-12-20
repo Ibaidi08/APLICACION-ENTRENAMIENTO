@@ -124,9 +124,13 @@ export default function PanelProgreso({ usuario , informe = false }) {
         <section className="tarjeta">
           <h2>Peso corporal</h2>
           <Linea datos={pesoLinea} unidad="kg" />
-          {grasaLinea.length > 0 && <><h2 style={{ marginTop: 8 }}>% graso</h2><Linea datos={grasaLinea} unidad="%" color="#B45309" /></>}
           <span className="peq">Sale de las valoraciones de Mi cuerpo.</span>
         </section>
+        {grasaLinea.length > 0 && <section className="tarjeta">
+          <h2>% graso</h2>
+          <Linea datos={grasaLinea} unidad="%" color="#B45309" />
+          <span className="peq">Estimado en cada valoración de Mi cuerpo.</span>
+        </section>}
         {!informe && <section className="tarjeta">
           <div className="fila entre" style={{ flexWrap: 'wrap', gap: 8 }}><h2>Tests</h2>
             {testsHechos.length > 0 && <select aria-label="Test" value={tSel} onChange={(e) => setTestSel(e.target.value)} style={{ maxWidth: 260 }}>{testsHechos.map((id) => <option key={id} value={id}>{TEST[id].nombre}</option>)}</select>}</div>
