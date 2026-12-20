@@ -14,7 +14,7 @@ const etiquetaSemana = (l) => new Date(l + 'T12:00').toLocaleDateString('es-ES',
 // 1RM estimado (Epley con RIR)
 const e1rm = (s) => (s.kg && s.reps ? s.kg * (1 + (Number(s.reps) + Number(s.rir || 0)) / 30) : 0);
 
-export default function PanelProgreso({ usuario }) {
+export default function PanelProgreso({ usuario , informe = false }) {
   const [ses, setSes] = useState([]);
   const [well, setWell] = useState([]);
   const [tests, setTests] = useState([]);
@@ -95,11 +95,14 @@ export default function PanelProgreso({ usuario }) {
 
       <div className="graf-rejilla">
         <section className="tarjeta">
-          <div className="fila entre" style={{ flexWrap: 'wrap', gap: 8 }}><h2>Fuerza · 1RM estimado</h2>
-            {ejercicios.length > 0 && <select aria-label="Ejercicio" value={ej} onChange={(e) => setEjSel(e.target.value)} style={{ maxWidth: 240 }}>{ejercicios.map((x) => <option key={x}>{x}</option>)}</select>}</div>
+          <div className="fila entre" style={{ flexWrap: 'wrap', gap: 8 }}><h2>Fuerza · 1RM estimado{informe && ej ? ` · ${ej}` : ''}</h2>
+            {!informe && ejercicios.length > 0 && <select aria-label="Ejercicio" value={ej} onChange={(e) => setEjSel(e.target.value)} style={{ maxWidth: 240 }}>{ejercicios.map((x) => <option key={x}>{x}</option>)}</select>}</div>
           {ej ? <Linea datos={porEjercicio[ej]} unidad="kg" /> : <div className="graf-vacio">Aparece cuando registres series con kg y repeticiones</div>}
           <span className="peq">Mejor serie de cada sesión: kg × (1 + (reps + RIR) / 30).</span>
         </section>
+        {informe && ejercicios.slice(1, 3).map((x) => (
+          <section key={x} className="tarjeta"><h2>Fuerza · 1RM estimado · {x}</h2><Linea datos={porEjercicio[x]} unidad="kg" /></section>
+        ))}
         <section className="tarjeta">
           <h2>Volumen semanal (kg × reps)</h2>
           <Barras datos={volumen} unidad="kg" />
@@ -124,11 +127,11 @@ export default function PanelProgreso({ usuario }) {
           {grasaLinea.length > 0 && <><h2 style={{ marginTop: 8 }}>% graso</h2><Linea datos={grasaLinea} unidad="%" color="#B45309" /></>}
           <span className="peq">Sale de las valoraciones de Mi cuerpo.</span>
         </section>
-        <section className="tarjeta">
+        {!informe && <section className="tarjeta">
           <div className="fila entre" style={{ flexWrap: 'wrap', gap: 8 }}><h2>Tests</h2>
             {testsHechos.length > 0 && <select aria-label="Test" value={tSel} onChange={(e) => setTestSel(e.target.value)} style={{ maxWidth: 260 }}>{testsHechos.map((id) => <option key={id} value={id}>{TEST[id].nombre}</option>)}</select>}</div>
           {tSel ? <Linea datos={testLinea} unidad={testLinea[0]?.unidad || ''} color="#7C3AED" /> : <div className="graf-vacio">Aparece cuando registres tests</div>}
-        </section>
+        </section>}
       </div>
     </>
   );

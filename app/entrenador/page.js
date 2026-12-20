@@ -132,6 +132,7 @@ export default function Entrenador() {
             <button type="button" role="tab" aria-selected={pestana === 'antropo'} className={pestana === 'antropo' ? 'activo' : ''} onClick={() => setPestana('antropo')}>Antropometría</button>
             <button type="button" role="tab" aria-selected={pestana === 'progreso'} className={pestana === 'progreso' ? 'activo' : ''} onClick={() => setPestana('progreso')}>Progreso</button>
             <button type="button" role="tab" aria-selected={pestana === 'nutricion'} className={pestana === 'nutricion' ? 'activo' : ''} onClick={() => setPestana('nutricion')}>Nutrición</button>
+            <Link href={`/informe?cliente=${cli.id}`} style={{ color: "var(--turq-txt)" }}>Informe PDF ↗</Link>
           </div>
           <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))' }}>
             <div className="dato"><span className="peq">Wellness medio (7 días)</span><b>{wMedia} / 25</b></div>
