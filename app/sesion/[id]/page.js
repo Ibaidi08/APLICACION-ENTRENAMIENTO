@@ -61,7 +61,7 @@ export default function Sesion({ params }) {
   const hechas = Object.values(series).filter((x) => x.hecha).length;
 
   return (
-    <Pantalla titulo={s.titulo} subtitulo={`${s.tipo.toUpperCase()} · ${new Date(s.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`} volver="/entrenar" perfil={perfil}>
+    <Pantalla titulo={s.titulo} subtitulo={`${s.tipo.toUpperCase()} · ${new Date(s.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`} volver={s.tipo === 'cardio' ? '/cardio' : s.tipo === 'movilidad' ? '/movilidad' : '/entrenar'} perfil={perfil}>
       {total > 0 && <div className="fila">
         <div style={{ flex: 1, height: 8, borderRadius: 4, background: 'var(--linea)' }}>
           <div style={{ width: `${total ? (hechas / total) * 100 : 0}%`, height: '100%', borderRadius: 4, background: 'var(--turq)' }} />

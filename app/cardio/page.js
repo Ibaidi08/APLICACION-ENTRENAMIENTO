@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Pantalla from '@/components/Pantalla';
+import NavEntreno from '@/components/NavEntreno';
 import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { CampoFecha } from '@/components/CampoFecha';
@@ -54,7 +55,8 @@ export default function Cardio() {
   const zonaDeFc = (fc) => zonas?.find((x) => fc >= x.min && fc <= x.max) || (zonas && fc > zonas[4].max ? zonas[4] : null);
 
   return (
-    <Pantalla titulo="Cardio por zonas" subtitulo="Frecuencia cardiaca" perfil={perfil}>
+    <Pantalla titulo="Entrenamiento" subtitulo="Cardio por zonas de frecuencia cardiaca" perfil={perfil}>
+      <NavEntreno />
       <section className="hero" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="pulso-hero">
           <div><span>FC máxima</span><b>{p.max || '—'}</b><span>{p.max ? (p.medida ? 'medida' : 'estimada por edad') : 'falta tu fecha de nacimiento'}</span></div>

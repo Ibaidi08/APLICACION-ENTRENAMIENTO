@@ -43,6 +43,21 @@ export default function Inicio() {
       </section>
       {!perfil?.peso_kg && <Link href="/perfil" className="aviso">Completa tus datos (peso, altura, objetivo) →</Link>}
 
+      {well ? (
+        <Link href="/wellness" className="item entre">
+          <span><strong>Wellness de hoy</strong> · {well.fatiga + well.sueno + well.dolor + well.estres + well.animo}/25 ✓</span>
+          <span style={{ color: 'var(--turq-txt)', fontWeight: 600 }}>Editar</span>
+        </Link>
+      ) : (
+        <Link href="/wellness" className="tarjeta wellness-cta">
+          <span style={{ flex: 1 }}>
+            <strong style={{ display: 'block', fontSize: 16 }}>¿Cómo estás hoy?</strong>
+            <span className="peq">Rellena tu wellness: menos de un minuto. Tu entrenador lo usa para ajustar la sesión.</span>
+          </span>
+          <span className="btn" style={{ width: 'auto', padding: '10px 16px', fontSize: 14 }}>Rellenar</span>
+        </Link>
+      )}
+
       <h2>Hoy</h2>
       {hoy.length === 0 && <div className="tarjeta peq">No tienes sesiones para hoy.</div>}
       {hoy.map((s) => (
@@ -60,10 +75,6 @@ export default function Inicio() {
         <Link key={l.id} href="/lesiones" className="tarjeta" style={{ color: 'var(--texto)' }}><Recomendaciones lesion={l} /></Link>
       ))}
 
-      <Link href="/wellness" className="item entre">
-        <span><strong>Wellness de hoy</strong> · {well ? `${well.fatiga + well.sueno + well.dolor + well.estres + well.animo}/25` : 'pendiente'}</span>
-        <span style={{ color: 'var(--turq-txt)', fontWeight: 600 }}>{well ? 'Editar' : 'Rellenar'}</span>
-      </Link>
     </Pantalla>
   );
 }

@@ -7,11 +7,13 @@ import Marca from '@/components/Marca';
 import { RUTAS_DATOS } from '@/components/NavDatos';
 
 const DATOS = RUTAS_DATOS.map(([r]) => r);
+const ENTRENO = ['/entrenar', '/movilidad', '/cardio'];
 
 const I = {
   inicio: <path d="M3 11l9-7 9 7v9H3z" />,
   cal: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
   pesa: <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />,
+  nutri: <><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5a2 2 0 0 0 2 2M9 3v5a2 2 0 0 1-2 2" /><path d="M17 21V3c-2 1-3 3.5-3 7 0 2 1 3 3 3" /></>,
   salud: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />,
 };
 const Icono = ({ d }) => (
@@ -24,8 +26,8 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
   const tabs = [
     ['/', 'Inicio', I.inicio],
     ['/calendario', 'Calendario', I.cal],
-    ['/entrenar', 'Entrenar', I.pesa],
-    ['/wellness', 'Wellness', I.salud],
+    ['/entrenar', 'Entrenamiento', I.pesa, ENTRENO.includes(ruta) || ruta.startsWith('/sesion')],
+    ['/nutricion', 'Nutrición', I.nutri],
   ];
   return (
     <div className="app">
@@ -48,13 +50,11 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
       <main className="contenido">{children}</main>
       <nav className="barra">
         <span className="marca-app solo-esc"><Marca tam={19} logo tamLogo={42} /></span>
-        {tabs.map(([href, txt, ic]) => (
-          <Link key={href} href={href} className={ruta === href ? 'activo' : ''}>
+        {tabs.map(([href, txt, ic, activo]) => (
+          <Link key={href} href={href} className={activo || ruta === href ? 'activo' : ''}>
             <Icono d={ic} />{txt}
           </Link>
         ))}
-        <Link href="/cardio" className={`solo-esc ${ruta === '/cardio' ? 'activo' : ''}`}><Icono d={<path d="M3 12h4l2-5 4 10 2-5h6" />} />Cardio</Link>
-        <Link href="/nutricion" className={`solo-esc ${ruta === '/nutricion' ? 'activo' : ''}`}><Icono d={<><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5a2 2 0 0 0 2 2M9 3v5a2 2 0 0 1-2 2" /><path d="M17 21V3c-2 1-3 3.5-3 7 0 2 1 3 3 3" /></>} />Nutrición</Link>
         <Link href="/ejercicios" className={`solo-esc ${ruta === '/ejercicios' ? 'activo' : ''}`}><Icono d={<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>} />Ejercicios</Link>
         <Link href="/perfil" className={`solo-esc ${DATOS.includes(ruta) ? 'activo' : ''}`}><Icono d={<><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>} />Mis datos</Link>
         {perfil?.rol === 'entrenador' && (
@@ -67,10 +67,9 @@ export default function Pantalla({ titulo, subtitulo, volver, children, perfil }
             <div className="fila entre"><Marca tam={19} claro={false} logo tamLogo={42} />
               <button className="icono-btn" aria-label="Cerrar menú" onClick={() => setMenu(false)}>✕</button></div>
             <Link href="/calendario">Calendario</Link>
-            <Link href="/entrenar">Fuerza, cardio y movilidad</Link>
-            <Link href="/cardio">Cardio por zonas</Link>
+            <Link href="/entrenar">Entrenamiento (fuerza, movilidad y cardio)</Link>
             <Link href="/nutricion">Nutrición</Link>
-            <Link href="/wellness">Wellness diario</Link>
+            <Link href="/wellness">Wellness de hoy</Link>
             <Link href="/ejercicios">Biblioteca de ejercicios</Link>
             <Link href="/perfil">Mis datos (perfil, cuerpo, tests y lesiones)</Link>
             {perfil?.rol === 'entrenador' && <Link href="/entrenador" className="btn">Creador de rutinas</Link>}

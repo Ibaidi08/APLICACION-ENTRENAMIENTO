@@ -66,7 +66,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
   .cab{padding:28px 40px 12px;max-width:1280px}
   h1{font-size:30px}
   .contenido{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:start;gap:16px 20px;padding:8px 40px 48px;max-width:1280px}
-  .contenido>h2,.contenido>.hero,.contenido>.rejilla,.contenido>.aviso,.contenido>.error,.contenido>.btn,.contenido>.fila,.contenido>p,.contenido>span,.contenido>.cols,.contenido>.graf-rejilla,.contenido>.informe,.contenido>.no-print{grid-column:1/-1}
+  .contenido>h2,.contenido>.hero,.contenido>.rejilla,.contenido>.aviso,.contenido>.error,.contenido>.btn,.contenido>.fila,.contenido>p,.contenido>span,.contenido>.cols,.contenido>.graf-rejilla,.contenido>.informe,.contenido>.wellness-cta,.contenido>.no-print{grid-column:1/-1}
   .contenido>.btn{max-width:420px}
 }
 
@@ -390,3 +390,4 @@ html.sin-bienvenida .bienvenida{display:none}
 .inf-antro.sin-soma{grid-template-columns:180px 1fr !important}
 @media (max-width:700px){.inf-antro.sin-soma{grid-template-columns:1fr !important}}
 @media screen and (max-width:700px){.inf-tabla{display:block;overflow-x:auto;white-space:nowrap}}
+.wellness-cta{display:flex;flex-direction:row;align-items:center;gap:12px;border:2px solid var(--turq);color:var(--texto);text-decoration:none}
