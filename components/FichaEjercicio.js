@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
 import { TIPO, youtubeEmbed } from '@/lib/tiposEjercicio';
 import { modeloDe } from '@/lib/modelos';
+import { ilustracionDe } from '@/lib/ilustraciones';
 
 // Ventana con el ejercicio en grande: el muñeco animado, posición inicial y final y músculos.
 // Con editable (entrenador) se puede pegar un enlace de YouTube propio para verlo dentro de la app.
@@ -24,6 +25,7 @@ export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, 
   };
   const tipo = TIPO[e.tipo || 'otros'];
   const yt = youtubeEmbed(e.video_url);
+  const ilu = ilustracionDe(e.nombre);
   const m = modeloDe(e.nombre);
   return (
     <div className="velo velo-centro" onClick={onCerrar}>
@@ -34,7 +36,7 @@ export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, 
         </div>
         <h2 style={{ fontSize: 26 }}>{e.nombre}</h2>
         <ImagenEjercicio ejercicio={e} alto="min(46vh, 380px)" />
-        {m && !m.bucle && (
+        {(ilu || (m && !m.bucle)) && (
           <div className="ej-pasos">
             {['inicial', 'final'].map((p, k) => (
               <figure key={p}>
@@ -44,7 +46,7 @@ export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, 
             ))}
           </div>
         )}
-        {m && <span className="peq ej-leyenda"><i aria-hidden="true" /> En rojo, los músculos que más trabajan</span>}
+        {(m || ilu) && <span className="peq ej-leyenda"><i aria-hidden="true" /> En rojo, los músculos que más trabajan</span>}
         {yt && <iframe className="ej-video" src={yt} title={`Vídeo: ${e.nombre}`} allow="encrypted-media; picture-in-picture" allowFullScreen />}
         <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))' }}>
           <div className="dato"><span className="peq">Material</span><b style={{ fontSize: 16 }}>{e.equipo || '—'}</b></div>

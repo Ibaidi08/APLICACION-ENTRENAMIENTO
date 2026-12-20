@@ -1,16 +1,42 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TIPO } from '@/lib/tiposEjercicio';
 import { svgPose, poseEn, VISTA } from '@/lib/modelo';
 import { modeloDe } from '@/lib/modelos';
+import { ilustracionDe } from '@/lib/ilustraciones';
 
 // Posición fija más representativa: la final en los de ida y vuelta, la primera en los de bucle.
 export const poseFija = (m, cual = 'final') => (cual === 'inicial' || m.bucle ? m.k[0] : m.k[m.k.length - 1]);
 
 // El mismo muñeco para todos los ejercicios de la biblioteca, animado mientras se ve en pantalla.
 // Los ejercicios propios sin modelo enseñan su foto, si la tienen, o un icono.
+// Dibujo de dos posiciones que se alternan con un fundido (posición inicial ↔ final).
+function Ilustracion({ ejercicio, imgs, alto, animar, pose }) {
+  const [i, setI] = useState(0);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!animar || pose || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let t = 0;
+    const io = new IntersectionObserver(([en]) => {
+      clearInterval(t);
+      if (en.isIntersecting) t = setInterval(() => setI((x) => 1 - x), 1100);
+    });
+    if (ref.current) io.observe(ref.current);
+    return () => { io.disconnect(); clearInterval(t); };
+  }, [animar, pose]);
+  const ver = pose ? (pose === 'inicial' ? 0 : 1) : animar ? i : 1;
+  return (
+    <div ref={ref} className="ej-img ilustracion" style={{ height: alto }}>
+      {imgs.map((src, k) => (
+        <img key={src} src={src} alt={`${ejercicio.nombre}: ${k === 0 ? 'posición inicial' : 'posición final'}`} loading="lazy" style={{ opacity: k === ver ? 1 : 0 }} />
+      ))}
+    </div>
+  );
+}
+
 export default function ImagenEjercicio({ ejercicio, alto = 140, animar = true, pose }) {
-  const m = modeloDe(ejercicio?.nombre);
+  const ilu = ilustracionDe(ejercicio?.nombre);
+  const m = ilu ? null : modeloDe(ejercicio?.nombre);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -33,6 +59,7 @@ export default function ImagenEjercicio({ ejercicio, alto = 140, animar = true, 
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [m, animar, pose]);
 
+  if (ilu) return <Ilustracion ejercicio={ejercicio} imgs={ilu} alto={alto} animar={animar} pose={pose} />;
   if (m) {
     return (
       <div className="ej-img modelo" style={{ height: alto }}>
