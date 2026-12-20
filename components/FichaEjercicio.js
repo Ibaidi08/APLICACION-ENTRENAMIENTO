@@ -1,19 +1,17 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import ImagenEjercicio, { imagenesDe } from '@/components/ImagenEjercicio';
-import { dibujosDe } from '@/lib/dibujos';
-import { TIPO, enlaceVideo, youtubeEmbed } from '@/lib/tiposEjercicio';
-import { videoDe } from '@/lib/videos';
+import ImagenEjercicio from '@/components/ImagenEjercicio';
+import { TIPO, youtubeEmbed } from '@/lib/tiposEjercicio';
+import { modeloDe } from '@/lib/modelos';
 
-// Ventana con el ejercicio en grande: movimiento animado, posición inicial y final, músculos y vídeo.
-// Con editable (entrenador) se puede pegar un enlace de YouTube para verlo dentro de la app.
+// Ventana con el ejercicio en grande: el muñeco animado, posición inicial y final y músculos.
+// Con editable (entrenador) se puede pegar un enlace de YouTube propio para verlo dentro de la app.
 export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, onCambio }) {
   const [e, setE] = useState(ejercicio);
   const [enlace, setEnlace] = useState('');
   const [msg, setMsg] = useState(null);
-  const [modo, setModo] = useState('auto');
-  useEffect(() => { setE(ejercicio); setEnlace(ejercicio?.video_url || ''); setMsg(null); setModo('auto'); }, [ejercicio]);
+  useEffect(() => { setE(ejercicio); setEnlace(ejercicio?.video_url || ''); setMsg(null); }, [ejercicio]);
   if (!e) return null;
   const guardarVideo = async () => {
     const url = enlace.trim();
@@ -25,11 +23,8 @@ export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, 
     setMsg({ tipo: 'aviso', txt: url ? 'Vídeo guardado. Ya se ve aquí y en las sesiones de tus clientes.' : 'Vídeo quitado.' });
   };
   const tipo = TIPO[e.tipo || 'otros'];
-  const yt = youtubeEmbed(videoDe(e));
-  const imgs = imagenesDe(e, modo);
-  const hayDibujo = dibujosDe(e).length > 0;
-  const hayFoto = (e.imagenes || []).length > 0;
-  const esDibujo = imgs[0]?.startsWith('/ejercicios-dibujo/');
+  const yt = youtubeEmbed(e.video_url);
+  const m = modeloDe(e.nombre);
   return (
     <div className="velo velo-centro" onClick={onCerrar}>
       <div className="ej-ficha" role="dialog" aria-label={e.nombre} onClick={(ev) => ev.stopPropagation()}>
@@ -38,26 +33,18 @@ export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, 
           <button className="icono-btn" aria-label="Cerrar" onClick={onCerrar}>✕</button>
         </div>
         <h2 style={{ fontSize: 26 }}>{e.nombre}</h2>
-        {hayDibujo && hayFoto && (
-          <div className="ej-modo" role="group" aria-label="Ver como">
-            <button type="button" className={esDibujo ? 'activo' : ''} onClick={() => setModo('dibujo')}>✎ Dibujo</button>
-            <button type="button" className={!esDibujo ? 'activo' : ''} onClick={() => setModo('foto')}>Foto</button>
-          </div>
-        )}
-        <ImagenEjercicio ejercicio={e} alto="min(52vh, 420px)" modo={modo} />
-        {imgs.length === 2 && (
-          <div className={`ej-pasos${esDibujo ? ' dibujo' : ''}`}>
-            {imgs.map((src, k) => (
-              <figure key={src}>
-                <img src={src} alt={`${e.nombre}: ${k === 0 ? 'posición inicial' : 'posición final'}`} />
+        <ImagenEjercicio ejercicio={e} alto="min(46vh, 380px)" />
+        {m && !m.bucle && (
+          <div className="ej-pasos">
+            {['inicial', 'final'].map((p, k) => (
+              <figure key={p}>
+                <ImagenEjercicio ejercicio={e} alto={120} pose={p} />
                 <figcaption>{k === 0 ? '1 · Posición inicial' : '2 · Posición final'}</figcaption>
               </figure>
             ))}
           </div>
         )}
-        {esDibujo && (
-          <span className="peq" style={{ marginTop: -6 }}>Dibujos: <a className="enlace" href="https://github.com/everkinetic/data" target="_blank" rel="noopener noreferrer">Everkinetic</a> · <a className="enlace" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></span>
-        )}
+        {m && <span className="peq ej-leyenda"><i aria-hidden="true" /> En rojo, los músculos que más trabajan</span>}
         {yt && <iframe className="ej-video" src={yt} title={`Vídeo: ${e.nombre}`} allow="encrypted-media; picture-in-picture" allowFullScreen />}
         <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))' }}>
           <div className="dato"><span className="peq">Material</span><b style={{ fontSize: 16 }}>{e.equipo || '—'}</b></div>
@@ -66,9 +53,6 @@ export default function FichaEjercicio({ ejercicio, onCerrar, editable = false, 
         </div>
         {e.musculos?.length > 0 && <div className="chips">{e.musculos.map((m) => <span key={m} className="chip">{m}</span>)}</div>}
         {e.evitar_si?.length > 0 && <div className="aviso peq">Evitar si: {e.evitar_si.join(', ').toLowerCase()}.</div>}
-        {!yt && !editable && (
-          <a className="btn" href={enlaceVideo(e)} target="_blank" rel="noopener noreferrer">▶ Ver vídeos de la técnica en YouTube</a>
-        )}
         {editable && (
           <section className="tarjeta" style={{ background: '#fff' }}>
             <strong>{yt ? 'Cambiar el vídeo' : 'Poner un vídeo dentro de la app'}</strong>

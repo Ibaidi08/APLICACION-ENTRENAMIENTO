@@ -139,6 +139,11 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .ej-img{position:relative;width:100%;overflow:hidden;background:#fff;flex:none}
 .ej-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
 .ej-img.vacia{display:flex;align-items:center;justify-content:center}
+.ej-img.modelo{background:#F4F1EC}
+.ej-img.modelo svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ej-pasos .ej-img{border-radius:0}
+.ej-leyenda{display:inline-flex;align-items:center;gap:6px;margin-top:-4px}
+.ej-leyenda i{width:12px;height:12px;border-radius:3px;background:#E25B4F;display:inline-block}
 .ej-ficha{background:var(--fondo);border-radius:20px;padding:20px;width:min(760px,96vw);max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:auto}
 .ej-ficha .ej-img{border-radius:14px}
 .ej-video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
@@ -155,11 +160,6 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linea);font-size
 .ej-filtro-tit{font-size:12px;font-weight:700;color:var(--texto2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:-4px}
 
 /* Dibujos de línea: se ven enteros, sin recortar */
-.ej-img.dibujo img{object-fit:contain;padding:6px}
-.ej-pasos.dibujo img{object-fit:contain;padding:6px}
-.ej-modo{display:inline-flex;align-self:flex-start;background:#E4EBEA;border-radius:999px;padding:3px;gap:2px}
-.ej-modo button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font:600 13px Inter,sans-serif;color:var(--texto2);cursor:pointer}
-.ej-modo button.activo{background:#111;color:#fff}
 
 /* Cardio por zonas */
 .zonas{display:flex;flex-direction:column;gap:6px}

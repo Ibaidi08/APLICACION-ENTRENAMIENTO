@@ -6,8 +6,6 @@ import ImagenEjercicio from '@/components/ImagenEjercicio';
 import { supabase } from '@/lib/supabase';
 import { TIPOS, TIPO, GRUPOS, enGrupo } from '@/lib/tiposEjercicio';
 import FichaEjercicio from '@/components/FichaEjercicio';
-import { videoDe } from '@/lib/videos';
-import { dibujosDe } from '@/lib/dibujos';
 
 export default function Ejercicios() {
   const { user, perfil } = useSesion();
@@ -16,7 +14,6 @@ export default function Ejercicios() {
   const [busca, setBusca] = useState('');
   const [grupo, setGrupo] = useState('todos');
   const [abierto, setAbierto] = useState(null);
-  const [encima, setEncima] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -55,13 +52,13 @@ export default function Ejercicios() {
       </div>
       <div className="ej-rejilla">
         {vistos.map((e) => (
-          <button key={e.id} className="ej-tarjeta" onClick={() => setAbierto(e)} onMouseEnter={() => setEncima(e.id)} onMouseLeave={() => setEncima(null)}>
-            <ImagenEjercicio ejercicio={e} alto={150} animar={encima === e.id} />
+          <button key={e.id} className="ej-tarjeta" onClick={() => setAbierto(e)}>
+            <ImagenEjercicio ejercicio={e} alto={150} />
             <span className="ej-info">
               <span className="ej-tipo" style={{ color: TIPO[e.tipo || 'otros']?.color }}>{TIPO[e.tipo || 'otros']?.nombre}</span>
               <strong>{e.nombre}</strong>
               <span className="peq">{(e.musculos?.length ? e.musculos.slice(0, 3).join(' · ') : e.grupo) || ' '}</span>
-              <span className="ej-ver">{dibujosDe(e).length ? '✎ Dibujo · ' : ''}{videoDe(e) ? '▶ Vídeo · ' : ''}Ver en grande →</span>
+              <span className="ej-ver">{e.video_url ? '▶ Vídeo · ' : ''}Ver en grande →</span>
             </span>
           </button>
         ))}
