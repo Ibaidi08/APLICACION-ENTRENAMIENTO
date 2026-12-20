@@ -63,16 +63,23 @@ export default function Informe({ usuario, autor, ver, notas }) {
 
   const Sec = ({ id, titulo, children }) => (ver[id] ? <section className="inf-sec"><h2 className="inf-h2">{titulo}</h2>{children}</section> : null);
 
+  const cabecera = (
+    <div className="inf-cab">
+      <img src="/atlas-figura.png" alt="" width={30} height={30} />
+      <Marca tam={15} claro={false} />
+      <span className="inf-cab-txt">Informe de seguimiento · {u.nombre || 'Cliente'} · {fechaCorta(hoyISO())}</span>
+    </div>
+  );
+
   return (
-    <div className="informe">
-      <header className="inf-portada">
-        <div className="inf-marca"><Marca tam={22} logo tamLogo={46} /></div>
-        <div className="inf-titulo">
-          <span>Informe de seguimiento</span>
-          <h1>{u.nombre || 'Cliente'}</h1>
-          <span>{fechaCorta(hoyISO())}{autor && autor.id !== u.id ? ` · Entrenador: ${autor.nombre}` : ''}</span>
-        </div>
-      </header>
+    <table className="informe">
+      <thead><tr><td>{cabecera}</td></tr></thead>
+      <tbody><tr><td><div className="inf-cuerpo">
+      <div className="inf-portada">
+        <span>Informe de seguimiento</span>
+        <h1>{u.nombre || 'Cliente'}</h1>
+        <span>{fechaCorta(hoyISO())}{autor && autor.id !== u.id ? ` · Entrenador: ${autor.nombre}` : ''}</span>
+      </div>
 
       <Sec id="datos" titulo="Datos personales">
         <div className="inf-datos">
@@ -157,6 +164,7 @@ export default function Informe({ usuario, autor, ver, notas }) {
       {ver.notas && notas?.trim() && <section className="inf-sec"><h2 className="inf-h2">Notas del entrenador</h2><p style={{ whiteSpace: 'pre-line' }}>{notas}</p></section>}
 
       <footer className="inf-pie">ATLAS Pulse · Informe generado el {fechaCorta(hoyISO())}. Valores orientativos: no sustituyen la valoración de un profesional sanitario.</footer>
-    </div>
+      </div></td></tr></tbody>
+    </table>
   );
 }
