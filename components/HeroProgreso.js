@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { zonasSesion } from '@/lib/zonas';
+import { objetivoDia, sumar } from '@/lib/nutricion';
+import { calcular } from '@/lib/antropometria';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const e1rm = (s) => (s.kg && s.reps ? s.kg * (1 + (Number(s.reps) + Number(s.rir || 0)) / 30) : 0);
@@ -21,7 +23,8 @@ export default function HeroProgreso({ usuario, semana = [] }) {
       supabase.from('sesiones').select('*, sesion_ejercicios(nombre, series_hechas(*))').eq('usuario_id', usuario.id).gte('fecha', hace(56)).lte('fecha', hoyISO()).order('fecha'),
       supabase.from('wellness').select('*').eq('usuario_id', usuario.id).gte('fecha', hace(7)),
       supabase.from('tests_resultados').select('*').eq('usuario_id', usuario.id).like('test', 'antropo_%').order('fecha'),
-    ]).then(([s, w, a]) => setDatos({ ses: s.data || [], well: w.data || [], antro: a.data || [] }));
+      supabase.from('comidas').select('kcal, prot').eq('usuario_id', usuario.id).eq('fecha', hoyISO()),
+    ]).then(([s, w, a, c]) => setDatos({ ses: s.data || [], well: w.data || [], antro: a.data || [], comidas: c.data || [] }));
   }, [usuario?.id]);
 
   // Diapositivas
@@ -49,6 +52,11 @@ export default function HeroProgreso({ usuario, semana = [] }) {
     if (tot > 0) { const suave = Math.round(((cardio[0] + cardio[1]) / tot) * 100); lista.push({ titulo: 'Cardio últimos 7 días', valor: `${suave}% suave (Z1–Z2) · objetivo ~80%`, grande: `${Math.round(tot)} min` }); }
     // Wellness
     if (datos.well.length) { const m = datos.well.reduce((a, w) => a + w.fatiga + w.sueno + w.dolor + w.estres + w.animo, 0) / datos.well.length; lista.push({ titulo: 'Wellness medio (7 días)', valor: m >= 18 ? 'Buen estado' : m >= 15 ? 'Normal' : 'Revisa descanso y carga', anillo: (m / 25) * 100, texto: Math.round(m) }); }
+    // Nutrición de hoy
+    const ua = datos.antro[datos.antro.length - 1];
+    const gr = ua ? calcular(ua.datos, usuario).grasa : null;
+    const obj = objetivoDia(usuario, datos.ses.filter((s) => s.fecha === hoyISO()), gr ? Math.round(gr * 10) / 10 : null);
+    if (obj && datos.comidas.length) { const t = sumar(datos.comidas); lista.push({ titulo: 'Nutrición de hoy', valor: `${Math.round(t.kcal)} de ${obj.kcal} kcal · ${Math.round(t.prot)} de ${obj.prot} g de proteína`, anillo: Math.min(100, (t.kcal / obj.kcal) * 100), texto: `${Math.round((t.kcal / obj.kcal) * 100)}%`, color: t.kcal > obj.kcal * 1.05 ? '#FB923C' : '#2DD4BF' }); }
     // Peso
     const pesos = datos.antro.filter((a) => a.datos?.peso);
     if (pesos.length) { const u = pesos[pesos.length - 1].datos.peso; const dif = pesos.length > 1 ? u - pesos[0].datos.peso : null; lista.push({ titulo: 'Peso', valor: dif != null ? `${dif > 0 ? '+' : ''}${Math.round(dif * 10) / 10} kg desde la primera valoración` : 'Última valoración', grande: `${u} kg` }); }
