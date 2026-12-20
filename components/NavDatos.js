@@ -9,9 +9,9 @@ export const RUTAS_DATOS = [['/perfil', 'Perfil'], ['/antropometria', 'Mi cuerpo
 export default function NavDatos() {
   const ruta = usePathname();
   const caja = useRef(null);
-  useEffect(() => { const a = caja.current?.querySelector('.activo'); if (a && caja.current) caja.current.scrollLeft = a.offsetLeft - 20; }, [ruta]);
+  useEffect(() => { const n = caja.current?.querySelector('nav'); const a = n?.querySelector('.activo'); if (a) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; }, [ruta]);
   return (
-    <div className="fila" style={{ overflowX: 'auto' }} ref={caja}>
+    <div className="fila" ref={caja}>
       <nav className="pestanas" aria-label="Mis datos">
         {RUTAS_DATOS.map(([href, txt]) => (
           <Link key={href} href={href} className={ruta === href ? 'activo' : ''} aria-current={ruta === href ? 'page' : undefined}>{txt}</Link>

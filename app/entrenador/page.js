@@ -56,7 +56,7 @@ export default function Entrenador() {
     const hace7 = new Date(); hace7.setDate(hace7.getDate() - 7);
     const [l, w, p] = await Promise.all([
       supabase.from('lesiones').select('*').eq('usuario_id', c.id).eq('activa', true),
-      supabase.from('wellness').select('*').eq('usuario_id', c.id).gte('fecha', hace7.toISOString().slice(0, 10)),
+      supabase.from('wellness').select('*').eq('usuario_id', c.id).gte('fecha', new Date(hace7.getTime() - hace7.getTimezoneOffset() * 60000).toISOString().slice(0, 10)),
       supabase.from('sesiones').select('*').eq('usuario_id', c.id).gte('fecha', hoyISO()).order('fecha').limit(10),
     ]);
     setLesiones(l.data || []); setWell(w.data || []); setProximas(p.data || []);
@@ -122,9 +122,12 @@ export default function Entrenador() {
 
       <main style={{ flex: '999 1 640px', minWidth: 0 }} className="escritorio">
         {cli && <>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', gridColumn: '1/-1' }}>
           <div>
             <span className="peq" style={{ color: 'var(--turq-txt)', fontWeight: 600 }}>{(cli.nombre || '').toUpperCase()}{cli.objetivo ? ` · ${cli.objetivo.toUpperCase()}` : ''}</span>
             <h1 style={{ fontSize: 28 }}>{{ tests: 'Tests de valoración', antropo: 'Antropometría', progreso: 'Progreso', nutricion: 'Nutrición' }[pestana] || 'Nueva sesión'}</h1>
+          </div>
+          <Link href={`/informe?cliente=${cli.id}`} className="btn sec" style={{ textDecoration: 'none', padding: '9px 16px', fontSize: 14, width: 'auto', flex: '0 0 auto', marginBottom: 4 }}>Informe PDF ↗</Link>
           </div>
           <div className="pestanas" role="tablist">
             <button type="button" role="tab" aria-selected={pestana === 'sesiones'} className={pestana === 'sesiones' ? 'activo' : ''} onClick={() => setPestana('sesiones')}>Sesiones</button>
@@ -132,7 +135,6 @@ export default function Entrenador() {
             <button type="button" role="tab" aria-selected={pestana === 'antropo'} className={pestana === 'antropo' ? 'activo' : ''} onClick={() => setPestana('antropo')}>Antropometría</button>
             <button type="button" role="tab" aria-selected={pestana === 'progreso'} className={pestana === 'progreso' ? 'activo' : ''} onClick={() => setPestana('progreso')}>Progreso</button>
             <button type="button" role="tab" aria-selected={pestana === 'nutricion'} className={pestana === 'nutricion' ? 'activo' : ''} onClick={() => setPestana('nutricion')}>Nutrición</button>
-            <Link href={`/informe?cliente=${cli.id}`} style={{ color: "var(--turq-txt)" }}>Informe PDF ↗</Link>
           </div>
           <div className="rejilla" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))' }}>
             <div className="dato"><span className="peq">Wellness medio (7 días)</span><b>{wMedia} / 25</b></div>
