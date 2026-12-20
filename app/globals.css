@@ -276,3 +276,40 @@ html.sin-bienvenida .bienvenida{display:none}
 .nut-calc i{display:block;font-style:normal;font-size:12px;color:var(--texto2)}
 .nut-calc b{font-family:'Space Grotesk',sans-serif;text-align:right}
 .nut-calc>:nth-last-child(-n+2){border-top:1px solid var(--borde);padding-top:6px;color:var(--turq-txt)}
+/* Dieta y recetario */
+.dieta-subir{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px;border:2px dashed var(--turq);border-radius:14px;background:#fff;cursor:pointer;text-align:center;color:var(--texto)}
+.dieta-subir input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.dieta-subir b{color:var(--turq-txt);font-size:16px}
+.dieta-rev{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:12px;padding:10px}
+.dieta-opc{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--turq);padding-left:8px}
+.dieta-fila{display:grid;grid-template-columns:minmax(0,2fr) 64px minmax(0,2fr) 84px 32px;gap:6px;align-items:center}
+.dieta-fila input{min-height:38px;padding:6px 8px;font-size:14px;min-width:0}
+.dieta-fila.sin input:nth-child(3){border-color:#FB923C;background:#FFF7ED}
+.dieta-kcal{font-size:13px;font-weight:600;text-align:right}
+.dieta-kcal i{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--texto2)}
+.dieta-comida{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:10px 12px}
+.dieta-comida.ok{background:var(--turq-claro)}
+.dieta-comida ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.dieta-comida li span:last-child{margin-left:6px}
+.dieta-hecha{font-size:13px;font-weight:700;color:var(--turq-txt)}
+.dieta-muestra{display:flex;flex-direction:column;gap:6px}
+.dieta-muestra>div{display:flex;flex-direction:column;background:#fff;border-radius:10px;padding:8px 10px}
+@media (max-width:600px){.dieta-fila{grid-template-columns:minmax(0,1fr) 60px 32px}.dieta-fila>:nth-child(3),.dieta-fila>:nth-child(4){grid-column:1/-1}}
+.rec-obj{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#111;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px}
+.rec-obj b{font:700 20px 'Space Grotesk',sans-serif;color:#2DD4BF}
+.rec-obj span:first-child{color:#A3A3A3}
+.rec-lista{display:flex;flex-direction:column;gap:8px}
+.rec{background:#fff;border-radius:12px;border:1px solid transparent}
+.rec.abierta{border-color:var(--turq)}
+.rec-cab{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tit mac" "mini mac";gap:2px 12px;align-items:center;padding:10px 12px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--texto)}
+.rec-tit{grid-area:tit;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rec-tit b{font-size:15px}
+.rec-mac{grid-area:mac;display:flex;flex-direction:column;align-items:flex-end}
+.rec-mac b{font:700 22px 'Space Grotesk',sans-serif}
+.rec-mac span{font-size:11px;color:var(--texto2)}
+.rec-mini{grid-area:mini;display:flex;gap:10px}
+.rec-cuerpo{display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
+.rec-tabla{width:100%;border-collapse:collapse}
+.rec-tabla td{padding:6px 4px;font-size:14px;border-bottom:1px solid var(--linea)}
+.rec-tabla td:nth-child(2){white-space:nowrap;text-align:right}
+@media (min-width:1100px){.rec-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}

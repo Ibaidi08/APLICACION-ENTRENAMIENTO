@@ -5,6 +5,8 @@ import { Barras } from '@/components/Graficas';
 import { calcular } from '@/lib/antropometria';
 import { ACTIVIDAD, OBJETIVO_NUT, MOMENTOS, COLOR_MACRO, NOMBRE_MACRO, ajustesDe, objetivoDia, sumar, deAlimento, kcalEntreno } from '@/lib/nutricion';
 import { buscarAlimentos } from '@/lib/alimentos';
+import MiDieta from '@/components/MiDieta';
+import { objetivoDeDieta } from '@/lib/dieta';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const mover = (f, n) => { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); };
@@ -32,6 +34,8 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
   const [aj, setAj] = useState(ajustesDe(usuario));
   const [msg, setMsg] = useState(null);
   const [msgAj, setMsgAj] = useState(null);
+  const [dieta, setDieta] = useState(undefined);
+  const [pest, setPest] = useState('registro');
 
   useEffect(() => { setPerfil(usuario); setAj(ajustesDe(usuario)); }, [usuario?.id]);
 
@@ -52,6 +56,8 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
     if (!usuario?.id) return;
     supabase.from('tests_resultados').select('*').eq('usuario_id', usuario.id).like('test', 'antropo_%').order('fecha', { ascending: false }).limit(1)
       .then(({ data }) => { const r = data?.[0] && calcular(data[0].datos, usuario); setGrasa(r?.grasa ? Math.round(r.grasa * 10) / 10 : null); });
+    supabase.from('dietas').select('*').eq('usuario_id', usuario.id).order('creado', { ascending: false }).limit(1)
+      .then(({ data }) => setDieta(data?.[0] || null));
     supabase.from('comidas').select('nombre, gramos, kcal, prot, carb, grasa').eq('usuario_id', usuario.id).order('creado', { ascending: false }).limit(60)
       .then(({ data }) => {
         const vistos = new Set();
@@ -61,9 +67,12 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
   }, [usuario?.id]);
 
   const sesDia = semana.ses.filter((s) => s.fecha === fecha);
-  const obj = objetivoDia({ ...perfil, nutricion: { ...perfil?.nutricion, ...aj } }, sesDia, grasa);
+  const objDieta = (f) => (aj.usar_dieta === false ? null : objetivoDeDieta(dieta?.plan, f));
+  const conDieta = (o, f) => { const od = objDieta(f); return od ? { ...(o || { entreno: 0 }), ...od, deDieta: true } : o; };
+  const obj = conDieta(objetivoDia({ ...perfil, nutricion: { ...perfil?.nutricion, ...aj } }, sesDia, grasa), fecha);
   const tot = sumar(comidas);
-  const resultados = useMemo(() => buscarAlimentos(q, recientes), [q, recientes]);
+  const extra = useMemo(() => [...recientes, ...(dieta?.plan?.alimentos || [])], [recientes, dieta]);
+  const resultados = useMemo(() => buscarAlimentos(q, extra), [q, extra]);
   const prev = sel ? deAlimento(sel, gramos) : null;
 
   const anadir = async (e) => {
@@ -82,8 +91,9 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
   };
   const borrar = async (id) => { await supabase.from('comidas').delete().eq('id', id); cargar(); };
 
-  const guardarAjustes = async () => {
-    const nutricion = { actividad: aj.actividad, objetivo: aj.objetivo, proteina: num(aj.proteina), kcal_manual: num(aj.kcal_manual), prot_manual: num(aj.prot_manual), notas: aj.notas || '' };
+  const guardarAjustes = async (cambio = {}) => {
+    const a2 = { ...aj, ...cambio }; setAj(a2);
+    const nutricion = { usar_dieta: a2.usar_dieta, actividad: a2.actividad, objetivo: a2.objetivo, proteina: num(a2.proteina), kcal_manual: num(a2.kcal_manual), prot_manual: num(a2.prot_manual), notas: a2.notas || '' };
     if (!ent) { nutricion.kcal_manual = perfil?.nutricion?.kcal_manual || null; nutricion.prot_manual = perfil?.nutricion?.prot_manual || null; nutricion.notas = perfil?.nutricion?.notas || ''; }
     const { error } = await supabase.from('profiles').update({ nutricion }).eq('id', usuario.id);
     if (error) return setMsgAj({ tipo: 'error', txt: error.message });
@@ -95,7 +105,7 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
   const dias = Array.from({ length: 7 }, (_, i) => mover(fecha, i - 6));
   const barras = dias.map((d) => {
     const t = sumar(semana.comidas.filter((c) => c.fecha === d));
-    const o = objetivoDia({ ...perfil, nutricion: { ...perfil?.nutricion, ...aj } }, semana.ses.filter((s) => s.fecha === d), grasa);
+    const o = conDieta(objetivoDia({ ...perfil, nutricion: { ...perfil?.nutricion, ...aj } }, semana.ses.filter((s) => s.fecha === d), grasa), d);
     return {
       x: new Date(d + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' }).replace('.', ''),
       titulo: `${new Date(d + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}${o ? ` · objetivo ${o.kcal} kcal` : ''}`,
@@ -119,7 +129,7 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
             <strong style={{ textTransform: 'capitalize', minWidth: 90, textAlign: 'center' }}>{fechaLarga(fecha)}</strong>
             <button type="button" className="nut-flecha" aria-label="Día siguiente" disabled={fecha >= hoyISO()} onClick={() => setFecha(mover(fecha, 1))}>›</button>
           </div>
-          <span className="nut-tipo-dia">{obj?.entreno ? `Día de entreno · ${nombreSesiones} (+${obj.entreno} kcal)` : 'Día de descanso'}</span>
+          <span className="nut-tipo-dia">{obj?.deDieta ? 'Objetivo de tu nutricionista' : obj?.entreno ? `Día de entreno · ${nombreSesiones} (+${obj.entreno} kcal)` : 'Día de descanso'}</span>
         </div>
         {obj ? (
           <div className="nut-resumen">
@@ -147,7 +157,16 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
 
       {!ent && pautaEnt?.notas && <div className="aviso"><b>Pauta de tu entrenador:</b> {pautaEnt.notas}</div>}
 
-      <div className="cols">
+      <div className="pestanas" role="tablist" style={{ alignSelf: 'flex-start', justifySelf: 'start', gridColumn: '1/-1' }}>
+        <button type="button" role="tab" aria-selected={pest === 'registro'} className={pest === 'registro' ? 'activo' : ''} onClick={() => setPest('registro')}>Registro del día</button>
+        <button type="button" role="tab" aria-selected={pest === 'dieta'} className={pest === 'dieta' ? 'activo' : ''} onClick={() => setPest('dieta')}>{dieta?.plan?.tipo === 'recetario' ? 'Mis recetas' : 'Mi dieta'}</button>
+      </div>
+
+      {pest === 'dieta' && dieta !== undefined && (
+        <div className="cols"><div style={{ flex: '1 1 100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}><MiDieta key={dieta?.id || 'nueva'} usuario={usuario} dieta={dieta} fecha={fecha} comidas={comidas} vista={vista} onCambio={setDieta} onApuntado={cargar} /></div></div>
+      )}
+
+      {pest === 'registro' && <div className="cols">
         <div style={{ flex: '1 1 380px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <form className="tarjeta" onSubmit={anadir}>
             <div className="fila entre"><h2>Añadir comida</h2>
@@ -244,12 +263,20 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
             )}
             {!ent && obj?.manual && <span className="aviso peq">Tu entrenador ha fijado tus calorías en {aj.kcal_manual} kcal{aj.prot_manual ? ` y ${aj.prot_manual} g de proteína` : ''}.</span>}
             {msgAj && <div className={msgAj.tipo}>{msgAj.txt}</div>}
-            <button type="button" className="btn" onClick={guardarAjustes}>Guardar</button>
+            <button type="button" className="btn" onClick={() => guardarAjustes()}>Guardar</button>
           </section>
 
-          {obj && (
+          {obj?.deDieta && (
+            <section className="tarjeta">
+              <h2>Objetivo de tu nutricionista</h2>
+              <span className="peq">Se usan los objetivos de {dieta.plan.tipo === 'recetario' ? 'tu recetario' : 'tu dieta'} ({obj.kcal} kcal · {obj.prot} g de proteína · {obj.carb} g de hidratos · {obj.grasa} g de grasa) en lugar del cálculo automático.</span>
+              <button type="button" className="enlace" onClick={() => guardarAjustes({ usar_dieta: false })}>Usar el cálculo automático</button>
+            </section>
+          )}
+          {obj && !obj.deDieta && (
             <section className="tarjeta">
               <h2>Cómo se calcula</h2>
+              {dieta && aj.usar_dieta === false && <button type="button" className="enlace" style={{ alignSelf: 'flex-start' }} onClick={() => guardarAjustes({ usar_dieta: true })}>Usar los objetivos de tu nutricionista</button>}
               <div className="nut-calc">
                 <span>Metabolismo basal <i>{obj.metodoBasal}</i></span><b>{obj.basal} kcal</b>
                 <span>× Actividad diaria <i>{obj.actividad.nombre.toLowerCase()}</i></span><b>× {String(obj.factor).replace('.', ',')}</b>
@@ -264,7 +291,7 @@ export default function PanelNutricion({ usuario, vista = 'usuario', onPerfil })
             </section>
           )}
         </div>
-      </div>
+      </div>}
     </>
   );
 }

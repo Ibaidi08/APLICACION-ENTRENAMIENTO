@@ -5,6 +5,7 @@ import { supabase, hoyISO } from '@/lib/supabase';
 import { zonasSesion } from '@/lib/zonas';
 import { objetivoDia, sumar } from '@/lib/nutricion';
 import { calcular } from '@/lib/antropometria';
+import { objetivoDeDieta } from '@/lib/dieta';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const e1rm = (s) => (s.kg && s.reps ? s.kg * (1 + (Number(s.reps) + Number(s.rir || 0)) / 30) : 0);
@@ -24,7 +25,8 @@ export default function HeroProgreso({ usuario, semana = [] }) {
       supabase.from('wellness').select('*').eq('usuario_id', usuario.id).gte('fecha', hace(7)),
       supabase.from('tests_resultados').select('*').eq('usuario_id', usuario.id).like('test', 'antropo_%').order('fecha'),
       supabase.from('comidas').select('kcal, prot').eq('usuario_id', usuario.id).eq('fecha', hoyISO()),
-    ]).then(([s, w, a, c]) => setDatos({ ses: s.data || [], well: w.data || [], antro: a.data || [], comidas: c.data || [] }));
+      supabase.from('dietas').select('plan').eq('usuario_id', usuario.id).order('creado', { ascending: false }).limit(1),
+    ]).then(([s, w, a, c, d]) => setDatos({ ses: s.data || [], well: w.data || [], antro: a.data || [], comidas: c.data || [], dieta: d.data?.[0]?.plan || null }));
   }, [usuario?.id]);
 
   // Diapositivas
@@ -55,7 +57,8 @@ export default function HeroProgreso({ usuario, semana = [] }) {
     // Nutrición de hoy
     const ua = datos.antro[datos.antro.length - 1];
     const gr = ua ? calcular(ua.datos, usuario).grasa : null;
-    const obj = objetivoDia(usuario, datos.ses.filter((s) => s.fecha === hoyISO()), gr ? Math.round(gr * 10) / 10 : null);
+    const od = usuario?.nutricion?.usar_dieta === false ? null : objetivoDeDieta(datos.dieta, hoyISO());
+    const obj = od || objetivoDia(usuario, datos.ses.filter((s) => s.fecha === hoyISO()), gr ? Math.round(gr * 10) / 10 : null);
     if (obj && datos.comidas.length) { const t = sumar(datos.comidas); lista.push({ titulo: 'Nutrición de hoy', valor: `${Math.round(t.kcal)} de ${obj.kcal} kcal · ${Math.round(t.prot)} de ${obj.prot} g de proteína`, anillo: Math.min(100, (t.kcal / obj.kcal) * 100), texto: `${Math.round((t.kcal / obj.kcal) * 100)}%`, color: t.kcal > obj.kcal * 1.05 ? '#FB923C' : '#2DD4BF' }); }
     // Peso
     const pesos = datos.antro.filter((a) => a.datos?.peso);
