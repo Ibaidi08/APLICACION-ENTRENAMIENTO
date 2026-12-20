@@ -263,3 +263,6 @@ create policy dietas_todo on public.dietas for all
 
 grant select, insert, update, delete on public.dietas to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+-- Preguntas extra del wellness (horas de sueño, ganas de entrenar, alimentación, enfermedad, dolor localizado, regla).
+-- Se guardan en una columna aparte y no cambian la puntuación /25.
+alter table public.wellness add column if not exists extra jsonb not null default '{}'::jsonb;

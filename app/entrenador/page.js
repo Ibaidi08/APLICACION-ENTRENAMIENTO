@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
+import { avisos as avisosWellness } from '@/lib/wellness';
 import Recomendaciones from '@/components/Recomendaciones';
 import AnalisisLesion from '@/components/AnalisisLesion';
 import PanelTests from '@/components/PanelTests';
@@ -67,6 +68,8 @@ export default function Entrenador() {
   const visibles = lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r)) && (tipoLib === 'todos' || (e.tipo || 'otros') === tipoLib) && enGrupo(e, grupoLib)
     && (e.nombre.toLowerCase().includes(busca.toLowerCase()) || (e.musculos || []).some((m) => m.toLowerCase().includes(busca.toLowerCase()))));
   const ocultos = lib.length - lib.filter((e) => !e.evitar_si.some((r) => restricciones.includes(r))).length;
+  const ultimoW = [...well].sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0];
+  const avisosW = ultimoW ? avisosWellness(ultimoW.extra) : [];
   const wMedia = well.length ? (well.reduce((a, x) => a + x.fatiga + x.sueno + x.dolor + x.estres + x.animo, 0) / well.length).toFixed(1) : '—';
 
   const anadir = (e) => setFilas([...filas, { nombre: e.nombre, ejercicio_id: e.id, series: 3, reps: '10', intensidad: 'RIR 2', descanso: '1:30' }]);
@@ -141,6 +144,11 @@ export default function Entrenador() {
             <div className="dato"><span className="peq">Peso</span><b>{cli.peso_kg ? `${cli.peso_kg} kg` : '—'}</b></div>
             <div className="dato"><span className="peq">Lesiones activas</span><b>{lesiones.length}</b></div>
           </div>
+          {avisosW.length > 0 && (
+            <div className="aviso" style={{ background: '#FEF3C7', color: '#78350F' }}>
+              <b>Wellness del {new Date(ultimoW.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' })}:</b> {avisosW.join(' · ')}.
+            </div>
+          )}
           {lesiones.map((l) => (
             <div key={l.id} className="aviso" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span><b>{l.zona}{l.diagnostico ? ` · ${l.diagnostico}` : ''}</b> ({l.fase}, dolor {l.dolor}/10){l.restricciones.length ? `: ${l.restricciones.join(', ').toLowerCase()}.` : ''} La biblioteca oculta {ocultos} ejercicios contraindicados.</span>
