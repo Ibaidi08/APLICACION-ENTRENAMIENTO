@@ -97,6 +97,13 @@ export default function MiDieta({ usuario, dieta, fecha, comidas = [], onCambio,
         <button type="button" className="btn sec" style={{ marginTop: 8 }} onClick={() => leer(texto, 'Mi dieta')} disabled={!texto.trim()}>Leer texto</button>
       </details>
       {msg && <div className={msg.tipo}>{msg.txt}</div>}
+      <button type="button" className="btn sec" onClick={async () => {
+        const yo = (usuario.nombre || 'Yo').split(' ')[0];
+        const plan = { tipo: 'recetario', personas: [yo], persona: yo, objetivos: {}, objetivosComida: {}, recetas: [], alimentos: dieta?.plan?.alimentos || [] };
+        const { data, error } = await supabase.from('dietas').insert({ usuario_id: usuario.id, nombre: 'Mis recetas', plan }).select().single();
+        if (error) return setMsg({ tipo: 'error', txt: error.message });
+        onCambio?.(data); setModo('ver');
+      }}>No tengo PDF: crear mis recetas a mano</button>
       {dieta && <button type="button" className="enlace" onClick={() => setModo('ver')}>Cancelar y volver a mi dieta</button>}
     </section>
   );
@@ -185,6 +192,7 @@ export default function MiDieta({ usuario, dieta, fecha, comidas = [], onCambio,
   if (plan.tipo === 'recetario') return (
     <Recetario usuario={usuario} dieta={dieta} fecha={fecha} comidas={comidas} onApuntado={onApuntado}
       onPersona={async (p) => { const n = { ...dieta, plan: { ...plan, persona: p } }; await supabase.from('dietas').update({ plan: n.plan }).eq('id', dieta.id); onCambio?.(n); }}
+      onPlan={async (pl) => { const { error } = await supabase.from('dietas').update({ plan: pl }).eq('id', dieta.id); if (error) return setMsg({ tipo: 'error', txt: error.message }); onCambio?.({ ...dieta, plan: pl }); }}
       onSubir={() => setModo('importar')} onQuitar={quitar} />
   );
   const deHoy = diaDeDieta(plan, fecha);
