@@ -45,6 +45,19 @@ export default function PanelTests({ usuario, testInicial, onPerfil }) {
     if (!Object.keys(datosNum).length) return setMsg({ tipo: 'error', txt: 'Apunta al menos un valor.' });
     const { error } = await supabase.from('tests_resultados').insert({ usuario_id: usuario.id, fecha: form.fecha, test: sel.id, datos: datosNum, notas: form.notas || null });
     if (error) return setMsg({ tipo: 'error', txt: error.message });
+    // Los tests de pulso actualizan solos el perfil, para que las zonas de cardio cambien ya.
+    const p = sel.zonas ? {
+      ...(datosNum.fcmax ? { fc_max: Math.round(datosNum.fcmax) } : {}),
+      ...(datosNum.fcreposo ? { fc_reposo: Math.round(datosNum.fcreposo) } : {}),
+      ...(datosNum.fc_vt1 ? { fc_vt1: Math.round(datosNum.fc_vt1) } : {}),
+      ...(datosNum.fc_vt2 ? { fc_vt2: Math.round(datosNum.fc_vt2) } : {}),
+    } : {};
+    if (Object.keys(p).length) {
+      const r = await supabase.from('profiles').update(p).eq('id', usuario.id);
+      if (r.error) { setMsg({ tipo: 'error', txt: `Resultado guardado, pero no se pudo actualizar el perfil: ${r.error.message}` }); setGuardado(datosNum); return cargar(); }
+      setMsg({ tipo: 'aviso', txt: 'Resultado guardado. Las zonas de cardio ya usan estos pulsos.' }); cargar(); onPerfil?.();
+      return;
+    }
     setMsg({ tipo: 'aviso', txt: 'Resultado guardado.' }); setGuardado(datosNum); cargar();
   };
   const pulsos = guardado && sel?.zonas ? {
