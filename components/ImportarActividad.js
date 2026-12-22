@@ -17,12 +17,17 @@ const falta = (e) => /column|schema cache|does not exist/i.test(e?.message || ''
 // (falta ejecutar cardio_garmin.sql), guarda lo básico igualmente.
 export async function guardarActividad(fila) {
   const { base, extra } = fila;
-  const dup = await supabase.from('sesiones').select('id').eq('usuario_id', base.usuario_id).eq('externo_id', extra.externo_id).limit(1);
-  if (!dup.error && dup.data?.length) return { id: dup.data[0].id, repetida: true };
+  // ¿Ya estaba? Por el identificador del reloj o por fecha y hora de inicio.
+  let ya = await supabase.from('sesiones').select('id').eq('usuario_id', base.usuario_id).eq('externo_id', extra.externo_id).limit(1);
+  if (ya.error || !ya.data?.length) ya = await supabase.from('sesiones').select('id').eq('usuario_id', base.usuario_id).eq('tipo', 'cardio').eq('fecha', base.fecha).eq('hora', base.hora).limit(1);
+  if (!ya.error && ya.data?.length) {
+    // Si se guardó antes sin el gráfico, se completa ahora.
+    const id = ya.data[0].id;
+    const up = await supabase.from('sesiones').update({ ...extra, min_zonas: base.min_zonas, fc_media: base.fc_media }).eq('id', id);
+    return { id, repetida: true, basica: !!up.error && falta(up.error) };
+  }
   let r = await supabase.from('sesiones').insert({ ...base, ...extra }).select('id').single();
   if (r.error && falta(r.error)) {
-    const ya = await supabase.from('sesiones').select('id').eq('usuario_id', base.usuario_id).eq('tipo', 'cardio').eq('fecha', base.fecha).eq('hora', base.hora).limit(1);
-    if (!ya.error && ya.data?.length) return { id: ya.data[0].id, repetida: true };
     r = await supabase.from('sesiones').insert(base).select('id').single();
     if (!r.error) return { id: r.data?.id, basica: true };
   }
@@ -55,7 +60,7 @@ export default function ImportarActividad({ user, zonas, alGuardar }) {
     setLista((l) => l.map((x, j) => (j === k ? { ...x, estado: 'guardando' } : x)));
     try {
       const r = await guardarActividad(it.fila);
-      if (r.basica) setAviso('Guardada sin el gráfico: falta ejecutar una vez supabase/cardio_garmin.sql en Supabase para guardar las pulsaciones segundo a segundo.');
+      if (r.basica) setAviso('Guardada sin el gráfico: falta ejecutar una vez el archivo cardio_garmin.sql en Supabase (SQL Editor) para guardar las pulsaciones segundo a segundo. Después vuelve a subir el archivo y se completa.');
       setLista((l) => l.map((x, j) => (j === k ? { ...x, estado: r.repetida ? 'repetida' : 'guardada', id: r.id } : x)));
       alGuardar?.();
     } catch (e) { setLista((l) => l.map((x, j) => (j === k ? { ...x, estado: 'nueva', fallo: e.message } : x))); }
@@ -91,7 +96,7 @@ export default function ImportarActividad({ user, zonas, alGuardar }) {
             {it.estado === 'nueva' && <button className="chip on" onClick={() => guardar(k)}>Guardar</button>}
             {it.estado === 'guardando' && <span className="peq">Guardando…</span>}
             {it.estado === 'guardada' && <Link className="chip" href={`/sesion/${it.id}`}>✓ Guardada · ver</Link>}
-            {it.estado === 'repetida' && <Link className="chip" href={`/sesion/${it.id}`}>Ya estaba · ver</Link>}
+            {it.estado === 'repetida' && <Link className="chip" href={`/sesion/${it.id}`}>Ya estaba · actualizada · ver</Link>}
           </div>
           {it.fallo && <div className="error">{it.fallo}</div>}
           <Datos s={{ ...it.fila.base, ...it.fila.extra }} />
