@@ -393,3 +393,13 @@ html.sin-bienvenida .bienvenida{display:none}
 @media (max-width:700px){.inf-antro.sin-soma{grid-template-columns:1fr !important}}
 @media screen and (max-width:700px){.inf-tabla{display:block;overflow-x:auto;white-space:nowrap}}
 .wellness-cta{display:flex;flex-direction:row;align-items:center;gap:12px;border:2px solid var(--turq);color:var(--texto);text-decoration:none}
+/* Actividades importadas del reloj */
+.importar{display:flex;flex-direction:column;gap:10px}
+.pasos-ayuda{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.act-prev{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--linea);padding-top:12px}
+.act-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+.act-datos div{background:#fff;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}
+.act-datos span{font-size:11px;color:var(--texto2)}
+.act-datos b{font-size:16px}
+.grafico-act{background:#fff;border-radius:12px;padding:6px 4px 2px}
+.grafico-tip{position:absolute;top:6px;transform:translateX(-50%);background:#111;color:#fff;border-radius:8px;padding:5px 8px;font-size:12px;display:flex;flex-direction:column;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}

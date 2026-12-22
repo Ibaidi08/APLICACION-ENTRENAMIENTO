@@ -266,3 +266,12 @@ grant usage, select on all sequences in schema public to authenticated;
 -- Preguntas extra del wellness (horas de sueño, ganas de entrenar, alimentación, enfermedad, dolor localizado, regla).
 -- Se guardan en una columna aparte y no cambian la puntuación /25.
 alter table public.wellness add column if not exists extra jsonb not null default '{}'::jsonb;
+
+-- Importar actividades del reloj (22/12)
+alter table public.sesiones add column if not exists fc_max int;
+alter table public.sesiones add column if not exists desnivel_m int;
+alter table public.sesiones add column if not exists calorias int;
+alter table public.sesiones add column if not exists origen text;
+alter table public.sesiones add column if not exists externo_id text;
+alter table public.sesiones add column if not exists serie jsonb;
+create index if not exists sesiones_externo_idx on public.sesiones (usuario_id, externo_id);

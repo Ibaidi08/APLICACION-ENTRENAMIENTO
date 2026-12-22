@@ -7,6 +7,7 @@ import { useSesion } from '@/components/useSesion';
 import { supabase, hoyISO } from '@/lib/supabase';
 import { CampoFecha } from '@/components/CampoFecha';
 import { TablaZonas, TiraBloques, RepartoZonas } from '@/components/Zonas';
+import ImportarActividad from '@/components/ImportarActividad';
 import { datosPulso, zonasDe, duracionBloques, resumenBloques, DEPORTES, ZONAS_FC, ritmo, zonasSesion, NOMBRE_METODO } from '@/lib/zonas';
 
 function lunes(d = new Date()) {
@@ -99,6 +100,8 @@ export default function Cardio() {
             ))}
           </section>
 
+          {user && <ImportarActividad user={user} zonas={zonas} alGuardar={cargar} />}
+
           <section className="tarjeta">
             <div className="fila entre"><h2>Apuntar un cardio</h2>{!abierto && <button className="chip on" onClick={() => setAbierto(true)}>+ Añadir</button>}</div>
             {msg && <div className={msg.tipo}>{msg.txt}</div>}
@@ -131,13 +134,13 @@ export default function Cardio() {
             {hist.map((s) => {
               const z = zonaDeFc(s.fc_media);
               return (
-                <div key={s.id} className="fila entre" style={{ borderBottom: '1px solid var(--linea)', padding: '6px 0', gap: 8 }}>
-                  <span><span className="peq">{fechaCorta(s.fecha)} · </span><strong>{s.titulo}</strong></span>
+                <Link key={s.id} href={`/sesion/${s.id}`} className="fila entre" style={{ borderBottom: '1px solid var(--linea)', padding: '6px 0', gap: 8, color: 'inherit' }}>
+                  <span><span className="peq">{fechaCorta(s.fecha)} · </span><strong>{s.titulo}</strong>{s.serie && <span className="peq"> · ⌁</span>}</span>
                   <span className="peq" style={{ textAlign: 'right' }}>
                     {[s.duracion_min && `${s.duracion_min}′`, s.distancia_km && `${s.distancia_km} km`, ritmo(s.duracion_min, s.distancia_km), s.fc_media && `${s.fc_media} ppm`].filter(Boolean).join(' · ')}
                     {z && <b style={{ color: '#111', marginLeft: 6, borderBottom: `3px solid ${z.color}` }}>Z{z.z}</b>}
                   </span>
-                </div>
+                </Link>
               );
             })}
           </section>

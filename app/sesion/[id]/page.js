@@ -1,11 +1,14 @@
 'use client';
+import GraficoActividad from '@/components/GraficoActividad';
+import { Datos } from '@/components/ImportarActividad';
+import { minutosDesdeSerie } from '@/lib/actividad';
 import { use, useEffect, useState } from 'react';
 import Pantalla from '@/components/Pantalla';
 import { useSesion } from '@/components/useSesion';
 import { supabase } from '@/lib/supabase';
 import ImagenEjercicio from '@/components/ImagenEjercicio';
 import FichaEjercicio from '@/components/FichaEjercicio';
-import { TiraBloques } from '@/components/Zonas';
+import { TiraBloques, RepartoZonas } from '@/components/Zonas';
 import { zonasDe, ZONAS_FC, minutosPorZona, minutosBloque, textoBloque, ritmo, DEPORTES } from '@/lib/zonas';
 
 // 1RM estimado (Epley con RIR): kg × (1 + (reps + rir) / 30)
@@ -94,6 +97,23 @@ export default function Sesion({ params }) {
                   );
                 })}
                 {!zonas && <span className="peq">Pon tu fecha de nacimiento o tu FC máxima en Mis datos para ver las pulsaciones de cada zona.</span>}
+              </section>
+            )}
+            {s.serie?.t?.length > 0 && (
+              <section className="tarjeta">
+                <div className="fila entre" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <h2>Datos del reloj</h2>
+                  {s.hora && <span className="peq">{String(s.hora).slice(0, 5)}</span>}
+                </div>
+                <Datos s={s} />
+                <GraficoActividad serie={s.serie} zonas={zonas} />
+                <RepartoZonas minutos={(s.min_zonas || [0, 0, 0, 0, 0]).map(num)} />
+                {zonas && s.serie.fc && (
+                  <button type="button" className="enlace peq" style={{ alignSelf: 'flex-start', background: 'none', border: 0, padding: 0, cursor: 'pointer', color: 'var(--turq-txt)' }}
+                    onClick={() => setS({ ...s, min_zonas: minutosDesdeSerie(s.serie, zonas) })}>
+                    Recalcular los minutos con mis zonas actuales (luego pulsa Guardar cambios)
+                  </button>
+                )}
               </section>
             )}
             <section className="tarjeta">
