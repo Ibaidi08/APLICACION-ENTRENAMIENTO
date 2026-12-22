@@ -60,8 +60,11 @@ export default function PanelProgreso({ usuario , informe = false }) {
   const hoy = new Date(hoyISO() + 'T12:00');
   const enDias = (n) => hechas.filter((s) => (hoy - new Date(s.fecha + 'T12:00')) / 86400000 < n).reduce((a, s) => a + (s.rpe || 0) * (s.duracion_min || 0), 0);
   const aguda = enDias(7); const cronica = enDias(28) / 4;
-  const acwr = cronica > 0 ? aguda / cronica : null;
-  const acwrTxt = acwr == null ? 'Faltan datos (4 semanas con RPE)' : acwr < 0.8 ? 'Carga baja: puedes subir' : acwr <= 1.3 ? 'Zona óptima' : acwr <= 1.5 ? 'Precaución: subida rápida' : 'Riesgo alto: baja la carga';
+  // Sin al menos 3 semanas de historial el ratio sale inflado (la crónica aún no es real).
+  const primera = hechas.filter((s) => s.rpe && s.duracion_min).reduce((m, s) => (s.fecha < m ? s.fecha : m), '9999');
+  const historial = primera === '9999' ? 0 : (hoy - new Date(primera + 'T12:00')) / 86400000;
+  const acwr = cronica > 0 && historial >= 21 ? aguda / cronica : null;
+  const acwrTxt = acwr == null ? (historial > 0 ? `Faltan datos: llevas ${Math.floor(historial / 7)} de 3–4 semanas con RPE` : 'Faltan datos (4 semanas con RPE)') : acwr < 0.8 ? 'Carga baja: puedes subir' : acwr <= 1.3 ? 'Zona óptima' : acwr <= 1.5 ? 'Precaución: subida rápida' : 'Riesgo alto: baja la carga';
   const acwrColor = acwr == null ? '#9CA3AF' : acwr < 0.8 ? '#60A5FA' : acwr <= 1.3 ? '#22C55E' : acwr <= 1.5 ? '#F59E0B' : '#EF4444';
 
   // Cumplimiento

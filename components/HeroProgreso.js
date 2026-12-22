@@ -39,7 +39,9 @@ export default function HeroProgreso({ usuario, semana = [] }) {
     const hechas = datos.ses.filter((s) => s.completada);
     const carga = (n) => hechas.filter((s) => dias(s.fecha) < n).reduce((a, s) => a + (s.rpe || 0) * (s.duracion_min || 0), 0);
     const aguda = carga(7); const cronica = carga(28) / 4;
-    if (cronica > 0) {
+    const primera = hechas.filter((s) => s.rpe && s.duracion_min).reduce((m, s) => (s.fecha < m ? s.fecha : m), '9999');
+    const historial = primera === '9999' ? 0 : dias(primera);
+    if (cronica > 0 && historial >= 21) {
       const r = aguda / cronica;
       lista.push({ titulo: 'Ratio agudo:crónico', valor: r < 0.8 ? 'Carga baja: puedes subir' : r <= 1.3 ? 'Zona óptima' : r <= 1.5 ? 'Precaución' : 'Baja la carga', anillo: Math.min(100, (r / 2) * 100), texto: r.toFixed(2).replace('.', ','), color: r < 0.8 ? '#60A5FA' : r <= 1.3 ? '#2DD4BF' : r <= 1.5 ? '#F59E0B' : '#EF4444' });
     }
