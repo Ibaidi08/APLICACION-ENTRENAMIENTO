@@ -107,13 +107,16 @@ export default function ImportarActividad({ user, zonas, alGuardar }) {
 export function Datos({ s }) {
   const r = ritmo(s.duracion_min, s.distancia_km);
   const d = [
-    ['Duración', s.duracion_min ? `${s.duracion_min}′` : null],
+    ['Duración', s.serie?.t?.length && (s.serie.t[s.serie.t.length - 1] || 0) < 180 ? `${s.serie.t[s.serie.t.length - 1]} s` : s.duracion_min ? `${s.duracion_min}′` : null],
     ['Distancia', s.distancia_km ? `${s.distancia_km} km` : null],
     [s.deporte === 'Bici' ? 'Velocidad' : 'Ritmo', s.deporte === 'Bici' ? (s.duracion_min && s.distancia_km ? `${Math.round((s.distancia_km / (s.duracion_min / 60)) * 10) / 10} km/h` : null) : r],
     ['FC media', s.fc_media ? `${s.fc_media} ppm` : null],
     ['FC máx', s.fc_max ? `${s.fc_max} ppm` : null],
     ['Desnivel +', s.desnivel_m ? `${s.desnivel_m} m` : null],
     ['Calorías', s.calorias ? `${s.calorias} kcal` : null],
+    ['Potencia media', s.serie?.p_media ? `${s.serie.p_media} W` : null],
+    ['Potencia máx', s.serie?.p_max ? `${s.serie.p_max} W` : null],
+    ['Cadencia media', s.serie?.cad_media ? `${s.serie.cad_media} rpm` : null],
   ].filter((x) => x[1]);
   return <div className="act-datos">{d.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>;
 }

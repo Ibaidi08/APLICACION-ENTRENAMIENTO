@@ -107,7 +107,7 @@ export default function Sesion({ params }) {
                 </div>
                 <Datos s={s} />
                 <GraficoActividad serie={s.serie} zonas={zonas} />
-                <RepartoZonas minutos={(s.min_zonas || [0, 0, 0, 0, 0]).map(num)} />
+                {s.min_zonas?.some((v) => num(v) > 0) && <RepartoZonas minutos={s.min_zonas.map(num)} />}
                 {zonas && s.serie.fc && (
                   <button type="button" className="enlace peq" style={{ alignSelf: 'flex-start', background: 'none', border: 0, padding: 0, cursor: 'pointer', color: 'var(--turq-txt)' }}
                     onClick={() => setS({ ...s, min_zonas: minutosDesdeSerie(s.serie, zonas) })}>
